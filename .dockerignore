@@ -1,0 +1,30 @@
+# Local secrets / environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django / runtime data
+*.sqlite3
+*.log
+staticfiles/
+media/
+
+# Database dumps & local docs not needed inside the image
+database/
+README.md
+docker-compose.yml
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

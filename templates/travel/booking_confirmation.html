@@ -1,0 +1,98 @@
+{% extends "travel/base_subpage.html" %}
+{% block title %}Booking {{ booking.booking_reference }} — Krung Travel{% endblock %}
+{% block content %}
+<div style="max-width:860px;margin:10px auto;">
+  <div class="card-surface">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:20px;border-bottom:1px solid rgba(29,26,28,.08);">
+      <div>
+        <span style="display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:700;background:{% if booking.status == 'confirmed' %}#dcfce7;color:#166534{% elif booking.status == 'cancelled' %}#fee2e2;color:#991b1b{% else %}#fef3c7;color:#92400e{% endif %};">
+          {% if booking.status == 'confirmed' %}Booked ✓ · Confirmed{% else %}{{ booking.get_status_display }}{% endif %}
+        </span>
+        <h1 class="gilda" style="font-size:36px;margin-top:12px;">{{ booking.property.name }}</h1>
+        <p style="color:var(--muted);font-size:15px;">{{ booking.property.area }} · {{ booking.room.name }}</p>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--light-muted);">Booking Reference</div>
+        <div style="font-size:20px;font-weight:700;margin-top:4px;">{{ booking.booking_reference }}</div>
+        <button type="button" onclick="window.print()" class="btn-outline" style="margin-top:10px;padding:7px 16px;font-size:13px;">Print Confirmation</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:240px 1fr;gap:26px;margin-top:24px;align-items:start;">
+      <img src="{{ booking.property.image_url_700 }}" alt="{{ booking.property.name }}" style="width:100%;aspect-ratio:203/240;object-fit:cover;border-radius:14px;" />
+      <div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#f8f5f3;padding:16px;border-radius:14px;margin-bottom:18px;">
+          <div>
+            <div style="font-size:11.5px;text-transform:uppercase;color:var(--light-muted);">Check In</div>
+            <div style="font-size:16px;font-weight:700;margin-top:2px;">{{ booking.check_in|date:"D, M d, Y" }}</div>
+          </div>
+          <div>
+            <div style="font-size:11.5px;text-transform:uppercase;color:var(--light-muted);">Check Out</div>
+            <div style="font-size:16px;font-weight:700;margin-top:2px;">{{ booking.check_out|date:"D, M d, Y" }}</div>
+          </div>
+          <div>
+            <div style="font-size:11.5px;text-transform:uppercase;color:var(--light-muted);">Guests</div>
+            <div style="font-size:15px;font-weight:600;margin-top:2px;">{{ booking.adults }} Adults{% if booking.children %}, {{ booking.children }} Children{% endif %}</div>
+          </div>
+          <div>
+            <div style="font-size:11.5px;text-transform:uppercase;color:var(--light-muted);">Stay Duration</div>
+            <div style="font-size:15px;font-weight:600;margin-top:2px;">{{ booking.total_nights }} nights</div>
+          </div>
+        </div>
+
+        <h3 class="gilda" style="font-size:22px;margin-bottom:10px;">Payment Receipt</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:14.5px;padding-bottom:14px;border-bottom:1px solid rgba(29,26,28,.08);">
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--muted);">Nightly Rate × {{ booking.total_nights }}</span>
+            <span>${{ booking.nightly_rate|floatformat:2 }} × {{ booking.total_nights }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--muted);">Hospitality Taxes & Service Fees (10%)</span>
+            <span>${{ booking.taxes_and_fees|floatformat:2 }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin-top:4px;">
+            <span>Total Paid ({{ payment.currency|default:"USD" }})</span>
+            <span>${{ booking.total_amount|floatformat:2 }}</span>
+          </div>
+        </div>
+
+        {% if payment %}
+          <div style="margin-top:14px;font-size:13px;color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><strong>Razorpay Order:</strong> {{ payment.razorpay_order_id }}</div>
+            <div><strong>Payment ID:</strong> {{ payment.razorpay_payment_id|default:"Pending" }}</div>
+            <div><strong>Method:</strong> {{ payment.payment_method|default:"Razorpay"|upper }}</div>
+            <div><strong>Gateway Status:</strong> {{ payment.get_status_display }}</div>
+          </div>
+        {% endif %}
+
+        <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;">
+          {% if booking.status == 'pending_payment' and payment %}
+            <button type="button" id="completePendingPayBtn" class="btn-primary">Complete Razorpay Payment</button>
+          {% endif %}
+          <a href="{% url 'dashboard' %}" class="{% if booking.status == 'pending_payment' %}btn-outline{% else %}btn-primary{% endif %}">Go to Dashboard</a>
+          <a href="{% url 'home' %}?property={{ booking.property.slug }}" class="btn-outline">View Property</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% if booking.status == 'pending_payment' and payment %}
+<script>
+  document.getElementById('completePendingPayBtn').addEventListener('click', async () => {
+    const authRes = await fetch('/api/payments/sandbox-authorize/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+      body: JSON.stringify({ razorpay_order_id: '{{ payment.razorpay_order_id }}', method: 'card' })
+    });
+    const authData = await authRes.json();
+    if (!authRes.ok || !authData.ok) { alert(authData.error || 'Could not authorize payment.'); return; }
+    const vRes = await fetch('/api/payments/verify/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','X-CSRFToken':'{{ csrf_token }}'},
+      body: JSON.stringify({ ...authData, method: 'card' })
+    });
+    if (vRes.ok) location.reload();
+  });
+</script>
+{% endif %}
+{% endblock %}

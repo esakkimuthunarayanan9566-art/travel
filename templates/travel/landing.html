@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Krung Travel — Welcome to Bangkok</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Urbanist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  {% if razorpay_live %}
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  {% endif %}
+  <style>
+    :root {
+      --peach: #f7d9c6;
+      --peach-mid: #fbe7da;
+      --peach-light: #fdf0e7;
+      --ink: #1d1a1c;
+      --muted: #5c5156;
+      --light-muted: #8a7f83;
+      --orange: #f39419;
+      --star: #f7c325;
+      --heart: #ff4d5e;
+      --ease: cubic-bezier(.65,0,.35,1);
+      --out: cubic-bezier(.16,1,.3,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: #f7d9c6; scroll-behavior: smooth; }
+    body {
+      font-family: 'Urbanist', sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #f7d9c6 0, #f7d9c6 115vh, #fbe7da 175vh, #fdf0e7 100%);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body.modal-lock { overflow: hidden; }
+
+    @media (pointer: fine) {
+      html, body, *, *::before, *::after { cursor: none !important; }
+    }
+
+    /* 2. Custom cursor */
+    .cursor {
+      position: fixed; top: 0; left: 0;
+      width: 26px; height: 26px; margin: -13px 0 0 -13px;
+      border-radius: 50%;
+      background: rgba(72,62,68,.55);
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate3d(-100px, -100px, 0);
+      transition:
+        width .25s var(--out),
+        height .25s var(--out),
+        margin .25s var(--out),
+        background .25s var(--out),
+        border .25s var(--out);
+    }
+    .cursor.is-hover {
+      width: 38px; height: 38px; margin: -19px 0 0 -19px;
+      background: rgba(72,62,68,.35);
+    }
+    .cursor.is-down {
+      width: 44px; height: 44px; margin: -22px 0 0 -22px;
+      background: transparent;
+      border: 5px solid rgba(20,16,18,.9);
+    }
+    body.is-rec .cursor {
+      width: 50px; height: 50px; margin: -25px 0 0 -25px;
+    }
+    body.is-rec .cursor.is-hover {
+      width: 58px; height: 58px; margin: -29px 0 0 -29px;
+    }
+    body.is-rec .cursor.is-down {
+      width: 62px; height: 62px; margin: -31px 0 0 -31px;
+      border-width: 7px;
+    }
+    @media (pointer: coarse) { .cursor { display: none; } }
+
+    /* 3. Navigation bar */
+    .nav {
+      position: fixed; top: 0; left: 0; width: 100%; height: 74px;
+      padding: 0 clamp(20px, 9.5vw, 170px);
+      display: flex; align-items: center; justify-content: space-between;
+      background: transparent;
+      color: rgba(255,255,255,.92);
+      border-bottom: 1px solid rgba(255,255,255,.28);
+      z-index: 1000;
+      transition: background .5s, color .5s, border-color .5s;
+    }
+    .nav.is-solid {
+      background: rgba(247,217,198,.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--ink);
+      border-bottom-color: rgba(29,26,28,.08);
+    }
+    .nav-left { display: flex; align-items: center; }
+    .brand {
+      font-size: 26px; font-weight: 300; letter-spacing: -.01em;
+      color: inherit; text-decoration: none; white-space: nowrap;
+      background: none; border: none; font-family: inherit;
+    }
+    .nav-divider {
+      width: 1px; height: 42px;
+      background: currentColor; opacity: .45;
+      margin: 0 28px;
+    }
+    .nav-visitors {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12.5px; font-weight: 500;
+      background: none; border: none; color: inherit; font-family: inherit;
+    }
+    .nav-center {
+      display: flex; align-items: center; gap: 44px;
+    }
+    .nav-link {
+      position: relative;
+      font-size: 14.5px; font-weight: 500;
+      color: inherit; text-decoration: none;
+      padding: 4px 0;
+      background: none; border: none; font-family: inherit;
+    }
+    .nav-link::after {
+      content: ""; position: absolute; left: 0; bottom: -1px;
+      width: 100%; height: 1.5px; background: currentColor;
+      transform: scaleX(0); transform-origin: right center;
+      transition: transform .35s var(--ease);
+    }
+    .nav-link:hover::after {
+      transform: scaleX(1); transform-origin: left center;
+    }
+    .nav-right {
+      display: flex; align-items: center; gap: 18px; position: relative;
+    }
+    .host-btn {
+      font-size: 14px; font-weight: 500; color: inherit;
+      background: none; border: none; font-family: inherit;
+    }
+    .globe-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      color: inherit; background: none; border: none; padding: 4px;
+    }
+    .account-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 8px 6px 11px;
+      border: 1.5px solid currentColor; border-radius: 9px;
+      background: transparent; color: inherit; font-family: inherit;
+    }
+    .account-circle {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: currentColor;
+      display: inline-flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .account-circle svg { color: rgba(84,64,74,.9); }
+    .nav.is-solid .account-circle svg { color: var(--peach); }
+    .account-circle img { width: 100%; height: 100%; object-fit: cover; }
+
+    .nav-dropdown {
+      position: absolute; top: calc(100% + 12px); right: 0;
+      min-width: 230px; background: rgba(255,255,255,.97);
+      color: var(--ink); border-radius: 16px;
+      box-shadow: 0 20px 55px rgba(80,45,40,.22);
+      padding: 8px; display: none; z-index: 1200;
+      border: 1px solid rgba(29,26,28,.07);
+    }
+    .nav-dropdown.open { display: block; animation: dropIn .22s var(--out); }
+    .nav-drop-head {
+      padding: 10px 12px 8px; border-bottom: 1px solid rgba(29,26,28,.08);
+      margin-bottom: 6px;
+    }
+    .nav-drop-item {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      font-size: 14px; font-weight: 500; color: var(--ink);
+      text-decoration: none; background: transparent; border: none;
+      font-family: inherit; text-align: left;
+    }
+    .nav-drop-item:hover { background: var(--peach-light); }
+    .visitors-dropdown {
+      position: absolute; top: calc(100% + 16px); left: 0;
+      width: 240px; background: rgba(255,255,255,.97); color: var(--ink);
+      border-radius: 16px; padding: 12px;
+      box-shadow: 0 18px 50px rgba(80,45,40,.2);
+      display: none; z-index: 1200;
+    }
+    .visitors-dropdown.open { display: block; animation: dropIn .22s var(--out); }
+
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 4. Hero */
+    .hero {
+      position: relative; width: 100%; height: 100vh; min-height: 680px;
+      overflow: hidden;
+    }
+    /* Search popovers drop below the hero bottom edge: un-clip the hero
+       while one is open so they are never cut off over the destinations. */
+    .hero:has(> .search-bar .popover.open) { overflow: visible; }
+    .slides-stack {
+      position: absolute; inset: 0; z-index: 1;
+      will-change: transform;
+    }
+    /* City switcher pills (switch hero between Bangkok + cities like Bangkok) */
+    .hero-city-switcher {
+      position: absolute; left: clamp(20px, 9.5vw, 170px); bottom: calc(20vh + 108px);
+      z-index: 35; display: flex; gap: 8px; max-width: min(680px, 92vw);
+      overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none;
+    }
+    .hero-city-switcher::-webkit-scrollbar { display: none; }
+    .city-pill {
+      flex: 0 0 auto; padding: 8px 16px; border-radius: 999px; border: 1.3px solid rgba(255,255,255,.75);
+      background: rgba(255,255,255,.55); backdrop-filter: blur(6px);
+      color: var(--ink); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: background .25s, color .25s, border-color .25s; white-space: nowrap;
+    }
+    .city-pill:hover { background: rgba(255,255,255,.9); }
+    .city-pill.is-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    @media (max-width: 840px) {
+      .hero-city-switcher { left: 20px; right: 20px; max-width: none; }
+    }
+    .slide {
+      position: absolute; inset: 0; overflow: hidden;
+      opacity: 0; pointer-events: none;
+    }
+    .slide.is-visible { opacity: 1; }
+    .slide-photo {
+      position: absolute; inset: -3%;
+      background-size: cover;
+      background-repeat: no-repeat;
+      transform: scale(1.04);
+      will-change: transform;
+    }
+    .slide-tint {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background: linear-gradient(180deg, rgba(84,64,74,.42) 0%, rgba(84,64,74,.08) 26%, transparent 46%);
+    }
+    .slide-title {
+      position: absolute; z-index: 3; pointer-events: none;
+      font-family: 'Urbanist', sans-serif;
+      font-weight: 700; text-transform: uppercase;
+      line-height: .9; white-space: nowrap;
+      letter-spacing: -.015em;
+    }
+    .slide-title.t1, .slide-title.t2 {
+      font-size: 8.25vw; left: 2.6vw; top: calc(74px + 3.2vh);
+    }
+    .slide-title.t3 {
+      font-size: 9.6vw; left: 7vw; top: calc(74px + 5vh); line-height: .95;
+    }
+    .title-line { display: block; }
+    .word-mask {
+      display: inline-block; overflow: hidden; vertical-align: bottom;
+      padding-bottom: .04em; margin-bottom: -.04em;
+    }
+    .word {
+      display: inline-block;
+      background: linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.86) 36%, rgba(255,255,255,.16) 100%);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+      transform: translateY(105%);
+      transition: transform 1.15s var(--out);
+    }
+    .hero.intro-ready .slide[data-index="0"] .word,
+    .slide.words-shown .word {
+      transform: translateY(0);
+    }
+
+    /* Mist band during wipe */
+    .wipe-mist {
+      position: absolute; top: -6%; bottom: -6%; width: 34vw;
+      left: 100%; transform: translateX(-50%);
+      pointer-events: none; z-index: 5; opacity: 0;
+      filter: blur(10px);
+      background: radial-gradient(ellipse at center, rgba(255,236,226,.75) 0%, rgba(255,236,226,.32) 42%, transparent 72%);
+      will-change: left, opacity;
+    }
+
+    /* 4.2 Volumetric clouds */
+    .cloud-bottom-bank {
+      position: absolute; left: -4%; right: -4%; bottom: -6%; height: 78%;
+      z-index: 7; pointer-events: none;
+      mix-blend-mode: screen;
+      transform-origin: center bottom;
+      will-change: transform;
+    }
+    .cloud-copy {
+      position: absolute; inset: 0;
+      background-image: url('{% static 'travel/images/hero-bangkok.webp' %}');
+      background-size: cover; background-position: center bottom;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 38%);
+    }
+    .cloud-front {
+      animation: cloudDriftFront 26s ease-in-out infinite alternate;
+    }
+    .cloud-back {
+      opacity: .85;
+      animation: cloudDriftBack 34s ease-in-out infinite alternate;
+    }
+    @keyframes cloudDriftFront {
+      from { transform: translate3d(-2.5%, 0, 0); }
+      to { transform: translate3d(2.5%, 0, 0); }
+    }
+    @keyframes cloudDriftBack {
+      from { transform: scaleX(-1) translate3d(-3%, 0%, 0); }
+      to { transform: scaleX(-1) translate3d(3%, -4%, 0); }
+    }
+
+    .cloud-top-layer {
+      position: absolute; left: -4%; right: -4%; top: -30%; height: 80%;
+      z-index: 7; pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+    .cloud-top-inner {
+      position: absolute; inset: 0;
+      background-image: url('{% static 'travel/images/hero-bangkok.webp' %}');
+      background-size: cover; background-position: center bottom;
+      transform: scaleY(-1);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 38%);
+    }
+
+    .hero-bottom-fade {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 46%;
+      z-index: 8; pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(247,217,198,0) 0%,
+        rgba(247,217,198,.45) 45%,
+        rgba(247,217,198,.92) 82%,
+        #f7d9c6 100%
+      );
+    }
+
+    /* 4.3 Right rail */
+    .rail {
+      position: absolute; inset: 0; z-index: 9; pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .ring {
+      position: absolute; border-radius: 50%;
+      border: 1.6px solid rgba(255,255,255,.5);
+      pointer-events: none;
+      opacity: 0;
+      transition:
+        top .9s var(--ease),
+        left .9s var(--ease),
+        width .9s var(--ease),
+        height .9s var(--ease),
+        opacity .9s var(--out);
+    }
+    .hero.intro-ready .ring { opacity: 1; }
+    .thumb {
+      position: absolute; border-radius: 50%; overflow: visible;
+      pointer-events: auto;
+      border: 3px solid rgba(255,255,255,.92);
+      box-shadow: 0 10px 26px rgba(60,30,30,.28);
+      background-size: cover; background-position: center;
+      transform: scale(0);
+      transition:
+        top .9s var(--ease),
+        left .9s var(--ease),
+        width .9s var(--ease),
+        height .9s var(--ease),
+        transform .55s var(--out),
+        box-shadow .35s var(--out);
+    }
+    .thumb.is-shown { transform: scale(1); }
+    .thumb:hover {
+      transform: scale(1.07);
+      box-shadow: 0 16px 36px rgba(60,30,30,.36);
+    }
+    .thumb::after {
+      content: ""; position: absolute; inset: -12px; border-radius: 50%;
+      border: 1.6px solid rgba(255,255,255,.55);
+      opacity: 0; pointer-events: none;
+      transition: opacity .5s var(--ease);
+    }
+    .thumb.is-active::after { opacity: 1; }
+
+    .rail-connector {
+      position: absolute; height: 3px; border-radius: 3px;
+      background: #fff;
+      transform-origin: right center;
+      transform: scaleX(0);
+      transition: transform .55s var(--out), top .9s var(--ease), left .9s var(--ease), width .9s var(--ease);
+    }
+    .rail-connector.is-visible { transform: scaleX(1); }
+
+    .rail-caption {
+      position: absolute; display: flex; align-items: center; gap: 18px;
+      color: #fff;
+      transform: translateY(-50%);
+      transition: top .9s var(--ease), right .9s var(--ease);
+    }
+    .caption-bar {
+      width: 3px; border-radius: 3px; background: #fff; flex-shrink: 0;
+      transform-origin: top center;
+      transform: scaleY(0);
+      transition: transform .6s var(--out);
+    }
+    .rail-caption.is-visible .caption-bar { transform: scaleY(1); }
+    .caption-text {
+      text-align: left;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path .9s var(--out);
+    }
+    .rail-caption.is-visible .caption-text {
+      clip-path: inset(0 0 0 0);
+    }
+    .caption-text h2 {
+      font-weight: 300;
+      font-size: clamp(26px, 2.75vw, 40px);
+      line-height: 1.1;
+      text-shadow: 0 4px 20px rgba(45,25,30,.26);
+      margin-bottom: 8px;
+      white-space: nowrap;
+    }
+    .caption-text p {
+      font-size: clamp(12px, 1vw, 14.5px);
+      font-weight: 400; line-height: 1.45;
+      opacity: .88; max-width: 250px;
+      text-shadow: 0 2px 12px rgba(45,25,30,.22);
+    }
+
+    /* 5. Search bar */
+    .search-bar {
+      position: absolute; left: 50%; bottom: calc(20vh + 2px);
+      width: min(900px, calc(100% - 40px)); height: 90px;
+      transform: translate(-50%, 30px); opacity: 0;
+      background: rgba(255,255,255,.93);
+      border-radius: 26px;
+      box-shadow: 0 18px 60px rgba(120,70,60,.16);
+      z-index: 40;
+      display: flex; align-items: center; padding: 9px 16px 9px 12px; gap: 6px;
+      transition: transform 1s var(--out), opacity 1s var(--out);
+    }
+    .hero.intro-ready .search-bar {
+      transform: translate(-50%, 0); opacity: 1;
+    }
+    .search-fields {
+      flex: 1; display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+      align-items: center; gap: 4px;
+    }
+    .search-field {
+      position: relative; height: 72px; border-radius: 14px;
+      padding: 0 18px;
+      display: flex; align-items: center; gap: 12px;
+      background: transparent; border: none; text-align: left; font-family: inherit;
+      transition: background .25s var(--out), box-shadow .25s var(--out);
+    }
+    .search-field:hover, .search-field.is-active {
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(120,80,70,.14);
+    }
+    .sf-icon { color: var(--ink); flex-shrink: 0; display: inline-flex; }
+    .sf-text { min-width: 0; }
+    .sf-label {
+      font-size: 21px; font-weight: 500; color: var(--ink); line-height: 1.15;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sf-sub {
+      font-size: 13px; color: var(--light-muted); font-weight: 400; margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .search-send {
+      width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+      background: #141213; color: #fff; border: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-left: 8px;
+      transition: transform .3s var(--out);
+    }
+    .search-send:hover { transform: scale(1.1) rotate(-8deg); }
+
+    /* Popovers */
+    .popover {
+      position: absolute; top: calc(100% + 14px);
+      background: #fff; border-radius: 18px;
+      box-shadow: 0 26px 70px rgba(70,35,30,.22);
+      padding: 20px 22px; z-index: 40;
+      max-height: min(430px, calc(100vh - 220px));
+      overflow-y: auto;
+      display: none;
+    }
+    .popover.open { display: block; animation: dropIn .25s var(--out); }
+    .cal-popover { left: 26%; width: 300px; }
+    .visitors-popover { right: 56px; width: 290px; }
+
+    .cal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .cal-month { font-size: 16px; font-weight: 700; color: var(--ink); }
+    .cal-nav {
+      width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(29,26,28,.12);
+      background: #fff; color: var(--ink); font-size: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .cal-dow, .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 34px); gap: 2px;
+      justify-content: center;
+    }
+    .cal-dow span {
+      height: 26px; display: flex; align-items: center; justify-content: center;
+      font-size: 11.5px; font-weight: 600; color: var(--light-muted);
+    }
+    .cal-day {
+      width: 34px; height: 34px; border: none; background: transparent;
+      font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      transition: background .15s, color .15s;
+    }
+    .cal-day:hover:not(.disabled):not(.is-start):not(.is-end) { background: var(--peach-light); }
+    .cal-day.in-range { background: var(--peach-mid); border-radius: 0; }
+    .cal-day.is-start, .cal-day.is-end { background: #141213; color: #fff; border-radius: 9px; font-weight: 700; }
+    .cal-day.disabled { color: #cfc7ca; pointer-events: none; }
+
+    .stepper-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0;
+    }
+    .stepper-row + .stepper-row { border-top: 1px solid rgba(29,26,28,.08); }
+    .stepper-ctrl { display: flex; align-items: center; gap: 12px; }
+    .step-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1.4px solid rgba(29,26,28,.22); background: #fff; color: var(--ink);
+      font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .step-btn:hover { border-color: var(--ink); }
+
+    /* Destinations (cities like Bangkok) */
+    .destinations-section { position: relative; z-index: 12; margin-top: -17vh; padding: 0 clamp(20px, 9.5vw, 170px) 70px; }
+    .dest-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:14px; flex-wrap:wrap; }
+    .dest-chips { display:flex; gap:8px; flex-wrap:wrap; }
+    .dest-chip { padding:7px 16px; border:1.3px solid var(--ink); border-radius:999px; background:transparent; color:var(--ink); font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; transition:background .25s,color .25s; }
+    .dest-chip:hover, .dest-chip.active { background:var(--ink); color:#fff; }
+    .dest-track { display:flex; gap:18px; overflow-x:auto; padding:6px 2px 18px; scroll-snap-type:x mandatory; scrollbar-width:thin; }
+    .dest-card { scroll-snap-align:start; flex:0 0 290px; height:210px; border-radius:16px; overflow:hidden; position:relative; border:none; padding:0; cursor:pointer; box-shadow:0 12px 30px rgba(110,60,50,.20); font-family:inherit; }
+    .dest-card img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .6s var(--out); }
+    .dest-card:hover img { transform:scale(1.07); }
+    .dest-card::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, transparent 35%, rgba(20,14,16,.78) 100%); }
+    .dest-info { position:absolute; left:16px; right:16px; bottom:14px; z-index:2; color:#fff; text-align:left; }
+    .dest-info .dest-city { font-family:'Gilda Display',serif; font-size:23px; line-height:1.1; }
+    .dest-info .dest-tag { font-size:12.5px; opacity:.92; margin-top:3px; }
+    .dest-info .dest-count { display:inline-block; margin-top:8px; padding:3px 10px; border-radius:999px; background:rgba(255,255,255,.9); color:var(--ink); font-size:11px; font-weight:800; }
+    .dest-card[hidden] { display:none; }
+    .sort-select { padding:9px 14px; border:1.4px solid var(--ink); border-radius:20px; background:rgba(255,255,255,.7); color:var(--ink); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+
+    /* 6. Stays section */
+    .stays-section {
+      position: relative; z-index: 12;
+      margin-top: 0;
+      padding: 0 clamp(20px, 9.5vw, 170px) 100px;
+    }
+    .stays-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stays-heading {
+      font-family: 'Gilda Display', serif; font-weight: 400;
+      font-size: clamp(26px, 2.45vw, 36px); color: var(--ink);
+    }
+    .see-all-btn {
+      padding: 9px 24px; border: 1.4px solid var(--ink); border-radius: 20px;
+      background: transparent; color: var(--ink); font-family: inherit;
+      font-size: 13.5px; font-weight: 600;
+      transition: background .25s, color .25s;
+    }
+    .see-all-btn:hover { background: var(--ink); color: #fff; }
+    .filter-banner {
+      display: none; align-items: center; justify-content: space-between;
+      padding: 10px 18px; margin-bottom: 20px; border-radius: 14px;
+      background: rgba(255,255,255,.72); font-size: 14px; color: var(--muted);
+    }
+    .filter-banner.visible { display: flex; }
+
+    .stays-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(14px, 2.2vw, 30px);
+    }
+    .card {
+      position: relative; aspect-ratio: 203 / 268;
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 12px 30px rgba(110,60,50,.16);
+      background: #e9cfc0;
+      opacity: 0; transform: translateY(40px);
+      transition:
+        opacity .85s var(--out),
+        transform .85s var(--out),
+        box-shadow .45s var(--out);
+    }
+    .card.in-view { opacity: 1; transform: translateY(0); }
+    .card.in-view:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 44px rgba(110,60,50,.24);
+    }
+    .card-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      transition: transform 1.2s var(--out);
+    }
+    .card:hover .card-img { transform: scale(1.07); }
+    .card-grad {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(20,14,16,.06) 0%, transparent 40%, rgba(20,14,16,.76) 100%);
+    }
+    .price-pill {
+      position: absolute; top: 14px; left: 14px; z-index: 2;
+      padding: 5px 10px; border-radius: 6px;
+      background: rgba(255,255,255,.82);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      font-size: 11.5px; font-weight: 700; color: var(--ink);
+    }
+    .price-pill span { font-weight: 500; opacity: .6; }
+    .heart-btn {
+      position: absolute; top: 12px; right: 12px; z-index: 3;
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,.92); color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: transform .25s var(--out);
+    }
+    .heart-btn.is-liked { color: var(--heart); }
+    .heart-btn.pop { animation: heartPop .35s var(--out); }
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+    .card-body {
+      position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2;
+      color: #fff;
+    }
+    .card-name { font-size: 15.5px; font-weight: 600; line-height: 1.25; }
+    .card-area {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; opacity: .88; margin-top: 4px;
+    }
+    .card-rating {
+      display: flex; align-items: center; gap: 5px; margin-top: 7px;
+      font-size: 12px; font-weight: 600;
+    }
+    .stars-row { display: inline-flex; gap: 2px; color: var(--star); }
+
+    /* 7. Detail Overlay + Shared-Element Flight */
+    .flight-img {
+      position: fixed; z-index: 1100; object-fit: cover;
+      pointer-events: none;
+      box-shadow: 0 24px 55px rgba(60,30,30,.24);
+    }
+    .detail-view {
+      position: fixed; inset: 0; z-index: 900;
+      background: #fff;
+      overflow-y: auto; overflow-x: hidden;
+      opacity: 0; pointer-events: none;
+      transition: opacity .55s var(--ease);
+    }
+    .detail-view.open { opacity: 1; pointer-events: auto; }
+    .detail-peach-band {
+      position: absolute; top: 0; left: 0; right: 0; height: 290px;
+      background: var(--peach); z-index: 0; pointer-events: none;
+    }
+    .detail-inner {
+      position: relative; z-index: 1;
+      padding: 102px clamp(20px, 9.5vw, 170px) 80px;
+    }
+    .breadcrumb {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      font-size: 12.5px; margin-bottom: 24px; color: var(--ink);
+    }
+    .breadcrumb button {
+      background: none; border: none; font-family: inherit; font-size: inherit;
+      color: inherit; font-weight: 500;
+    }
+    .breadcrumb .muted { color: var(--light-muted); }
+
+    .detail-grid {
+      display: grid; grid-template-columns: 1.18fr 1fr; gap: clamp(28px, 4vw, 56px);
+      align-items: start;
+    }
+    .detail-main-photo {
+      position: relative; aspect-ratio: 512 / 445; border-radius: 10px;
+      overflow: hidden; background: #edd5c7;
+      box-shadow: 0 18px 44px rgba(80,45,40,.14);
+    }
+    .detail-main-photo img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      transition: opacity .35s ease;
+    }
+    .detail-main-photo.is-hidden { opacity: 0; }
+    .detail-interiors {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px;
+    }
+    .interior-thumb {
+      position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
+      border: none; padding: 0; background: #eee;
+      transition: transform .35s var(--out), box-shadow .35s var(--out);
+    }
+    .interior-thumb:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(60,30,30,.18);
+    }
+    .interior-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .interior-more {
+      position: absolute; inset: 0; background: rgba(20,16,18,.52);
+      color: #fff; font-size: 22px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .detail-block {
+      opacity: 0; transform: translateY(26px);
+      transition: opacity .75s var(--out), transform .75s var(--out);
+    }
+    .detail-view.blocks-in .detail-block {
+      opacity: 1; transform: translateY(0);
+    }
+    .detail-title {
+      font-family: 'Gilda Display', serif; font-weight: 400;
+      font-size: clamp(30px, 2.8vw, 38px); line-height: 1.15; color: var(--ink);
+    }
+    .host-row {
+      display: flex; align-items: center; gap: 10px; margin-top: 12px;
+      font-size: 13.5px; color: var(--muted);
+    }
+    .host-row img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+    .about-heading {
+      font-family: 'Gilda Display', serif; font-weight: 400;
+      font-size: 22px; margin-top: 22px; margin-bottom: 8px;
+    }
+    .about-copy { font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+
+    .booking-card {
+      margin-top: 22px; background: #fff; border-radius: 18px; padding: 22px;
+      box-shadow: 0 18px 50px rgba(90,50,45,.12);
+      border: 1px solid rgba(29,26,28,.06);
+    }
+    .booking-price { font-size: 26px; font-weight: 700; color: var(--ink); }
+    .booking-price span { font-size: 14px; font-weight: 500; color: var(--light-muted); }
+
+    .room-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .room-pill {
+      padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      border: 1.3px solid rgba(29,26,28,.16); background: #fff; color: var(--ink);
+      font-family: inherit;
+    }
+    .room-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .booking-dates-box {
+      position: relative;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+      background: rgba(29,26,28,.09); border-radius: 12px; overflow: hidden;
+      margin-top: 14px;
+    }
+    .booking-date-cell {
+      background: #f5f3f2; padding: 11px 14px; text-align: left; border: none; font-family: inherit;
+    }
+    .booking-date-cell:hover { background: #efebe9; }
+    .bdc-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--light-muted); font-weight: 700; }
+    .bdc-val { font-size: 14px; font-weight: 600; color: var(--ink); margin-top: 3px; }
+
+    .detail-guests-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; margin-top: 10px; border-radius: 12px; background: #f5f3f2;
+    }
+    .avail-line {
+      margin-top: 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center;
+      color: var(--muted);
+    }
+    .avail-badge { font-weight: 700; color: #16a34a; }
+    .avail-badge.unavail { color: var(--heart); }
+    .book-now-btn {
+      width: 100%; margin-top: 16px; padding: 14px 24px;
+      border-radius: 999px; border: none; background: var(--orange); color: #fff;
+      font-family: inherit; font-size: 15.5px; font-weight: 700;
+      transition: background .3s, transform .2s var(--out);
+    }
+    .book-now-btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .book-now-btn.is-booked { background: #16a34a; }
+    .book-now-btn:disabled { opacity: .6; }
+
+    .rating-band {
+      margin-top: 24px; padding: 16px 0;
+      border-top: 1px solid rgba(29,26,28,.1);
+      border-bottom: 1px solid rgba(29,26,28,.1);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .avatar-stack { display: flex; align-items: center; }
+    .avatar-stack img {
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+      border: 2.5px solid #fff; margin-left: -10px;
+    }
+    .avatar-stack img:first-child { margin-left: 0; }
+    .rate-now-btn {
+      padding: 8px 18px; border-radius: 999px;
+      border: 1.4px solid var(--ink); background: transparent; color: var(--ink);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+    }
+    .rate-now-btn:hover { background: var(--ink); color: #fff; }
+
+    .amenities-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 12px;
+      margin-top: 14px;
+    }
+    .amenity-item {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 13.5px; color: var(--ink); font-weight: 500;
+    }
+    .reviews-list { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+    .review-card {
+      padding: 14px 16px; border-radius: 14px; background: #faf7f5;
+      border: 1px solid rgba(29,26,28,.06);
+    }
+    .similar-section { margin-top: 64px; }
+    .similar-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: clamp(14px, 2.2vw, 30px); margin-top: 22px;
+    }
+    .similar-grid .card { opacity: 1; transform: none; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 2000;
+      background: rgba(25,18,20,.48); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn .22s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-box {
+      width: 100%; max-width: 460px; background: #fff; border-radius: 22px;
+      padding: 28px; box-shadow: 0 28px 80px rgba(30,15,15,.3);
+      position: relative; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px; width: 32px; height: 32px;
+      border-radius: 50%; border: none; background: #f4efec; color: var(--ink); font-size: 18px;
+    }
+    .m-field { margin-bottom: 13px; }
+    .m-field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .m-field input, .m-field textarea, .m-field select {
+      width: 100%; padding: 11px 13px; border-radius: 11px;
+      border: 1.4px solid rgba(29,26,28,.15); font-family: inherit; font-size: 14.5px; outline: none;
+    }
+    .m-field input:focus, .m-field textarea:focus { border-color: var(--orange); }
+    .m-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .m-tab {
+      flex: 1; padding: 9px; border-radius: 10px; border: 1.4px solid rgba(29,26,28,.12);
+      background: #fff; font-family: inherit; font-weight: 600; font-size: 14px;
+    }
+    .m-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* Razorpay Sandbox Checkout styling */
+    .rzp-head {
+      background: linear-gradient(135deg, #2b2226 0%, #483a40 100%);
+      color: #fff; margin: -28px -28px 20px; padding: 22px 26px;
+      border-radius: 22px 22px 0 0;
+    }
+    .rzp-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 18px; }
+    .rzp-method {
+      padding: 12px; border-radius: 12px; border: 1.5px solid rgba(29,26,28,.14);
+      background: #fff; text-align: left; font-family: inherit;
+    }
+    .rzp-method.active { border-color: var(--orange); background: #fff9f2; }
+
+    /* 8. Responsive */
+    @media (max-width: 1000px) {
+      .nav-center, .host-btn { display: none; }
+      .stays-grid, .similar-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-divider, .nav-visitors { display: none; }
+      .slide-title.t1, .slide-title.t2, .slide-title.t3 {
+        white-space: normal; max-width: 80vw; font-size: 13.5vw; line-height: .96;
+      }
+      .rail-caption, .rail-connector { display: none !important; }
+      .search-bar {
+        height: auto; bottom: 16vh; border-radius: 22px;
+        flex-direction: column; padding: 12px; gap: 10px;
+      }
+      .search-fields {
+        width: 100%; grid-template-columns: 1fr 1fr; gap: 6px;
+      }
+      .search-field { height: 58px; padding: 0 12px; }
+      .sf-label { font-size: 16px; }
+      .search-send { width: 100%; height: 44px; margin-left: 0; }
+      .cal-popover { left: 10px; right: 10px; width: auto; }
+      .visitors-popover { right: 10px; left: 10px; width: auto; }
+      .stays-section { margin-top: 0; }
+      .amenities-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+
+  <!-- 3. Navigation Bar -->
+  <header class="nav" id="mainNav">
+    <div class="nav-left">
+      <button type="button" class="brand" id="brandHomeBtn">Krung Travel</button>
+      <span class="nav-divider"></span>
+      <div style="position:relative;">
+        <button type="button" class="nav-visitors" id="navVisitorsBtn">
+          <span>Visitors</span>
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg>
+        </button>
+        <div class="visitors-dropdown" id="visitorsDropdown">
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--light-muted);margin-bottom:8px;">Bangkok Guide</div>
+          <a href="#stays" class="nav-drop-item" onclick="closeAllMenus()">Recommended Villas</a>
+          <a href="{% url 'dashboard' %}" class="nav-drop-item">My Trips & Wishlist</a>
+          <button type="button" class="nav-drop-item" onclick="jumpToSlide(0);closeAllMenus();">Explore Temples & Markets</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-center">
+      <a href="#stays" class="nav-link" id="navApartmentsLink">Apartments</a>
+      <button type="button" class="nav-link" id="navWhereToGoBtn">Where to go</button>
+      <button type="button" class="nav-link" id="navContactBtn">Contact Us</button>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" class="host-btn" id="becomeHostBtn">Become a host</button>
+      <button type="button" class="globe-btn" id="globeBtn" aria-label="Region & Currency">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+      </button>
+      <button type="button" class="account-pill" id="accountPillBtn" aria-label="Account menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+        <span class="account-circle" id="navAccountCircle">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
+        </span>
+      </button>
+      <div class="nav-dropdown" id="accountDropdown"></div>
+    </div>
+  </header>
+
+  <!-- 4. Hero -->
+  <section class="hero" id="hero">
+    <div class="slides-stack" id="slidesStack">
+      {% for d in destinations %}
+      <article class="slide{% if forloop.first %} is-visible{% endif %}" data-index="{{ forloop.counter0 }}" data-city="{{ d.city|escapejs }}" data-country="{{ d.country|escapejs }}">
+        <div class="slide-photo" style="background-image:url('{{ d.image }}');background-position:center 55%;"></div>
+        <div class="slide-tint"></div>
+        {% if d.city == "Bangkok" %}
+        <h1 class="slide-title t1">
+          <span class="word-mask"><span class="word">WELCOME</span></span>
+          <span class="word-mask"><span class="word">TO</span></span>
+          <span class="word-mask"><span class="word">BANGKOK</span></span>
+        </h1>
+        {% else %}
+        <h2 class="slide-title t3" style="font-size:{% if d.city|length > 12 %}6vw{% elif d.city|length > 8 %}7.4vw{% else %}9.6vw{% endif %};">
+          <span class="title-line"><span class="word-mask"><span class="word">EXPLORE</span></span></span>
+          <span class="title-line"><span class="word-mask"><span class="word">{{ d.city|upper }}</span></span></span>
+        </h2>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+
+    <!-- City switcher: switch the hero between Bangkok + cities like Bangkok -->
+    <div class="hero-city-switcher" id="heroCitySwitcher" aria-label="Choose a city">
+      {% for d in destinations %}
+      <button type="button" class="city-pill{% if forloop.first %} is-active{% endif %}" data-slide="{{ forloop.counter0 }}" onclick="userJumpToSlide({{ forloop.counter0 }})">{{ d.city }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="wipe-mist" id="wipeMist"></div>
+
+    <!-- 4.2 Clouds -->
+    <div class="cloud-bottom-bank" id="cloudBottomBank">
+      <div class="cloud-copy cloud-back"></div>
+      <div class="cloud-copy cloud-front"></div>
+    </div>
+    <div class="cloud-top-layer" id="cloudTopLayer">
+      <div class="cloud-top-inner"></div>
+    </div>
+    <div class="hero-bottom-fade"></div>
+
+    <!-- 4.3 Right Rail -->
+    <div class="rail" id="heroRail">
+      <div class="ring" id="ringInner"></div>
+      <div class="ring" id="ringOuter"></div>
+
+      <div class="rail-connector" id="railConnector"></div>
+      <div class="rail-caption" id="railCaption">
+        <div class="caption-bar" id="captionBar"></div>
+        <div class="caption-text">
+          <h2 id="captionTitle">Discover Bangkok</h2>
+          <p id="captionDesc">Discover Bangkok's best places to stay and visit. Find suitable ones for you and your family</p>
+        </div>
+      </div>
+
+      <!-- Order: top = tuk-tuk (slide 3 / idx 2), middle = floating market (slide 2 / idx 1), bottom = Wat Arun (slide 1 / idx 0) -->
+      <button type="button" class="thumb" id="thumbTop" data-slide="2" aria-label="Explore Bangkok" style="background-image:url('{% static 'travel/images/thumb-explore-bangkok.webp' %}');"></button>
+      <button type="button" class="thumb" id="thumbMid" data-slide="1" aria-label="Places to stay" style="background-image:url('{% static 'travel/images/thumb-places-to-stay.webp' %}');"></button>
+      <button type="button" class="thumb" id="thumbBot" data-slide="0" aria-label="Discover Bangkok" style="background-image:url('{% static 'travel/images/thumb-discover-bangkok.webp' %}');"></button>
+    </div>
+
+    <!-- 5. Search Bar -->
+    <div class="search-bar" id="searchBar">
+      <div class="search-fields">
+        <button type="button" class="search-field" id="sfLocation">
+          <span class="sf-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          </span>
+          <div class="sf-text">
+            <div class="sf-label" id="locLabel">Bangkok</div>
+            <div class="sf-sub" id="locSub">Choose the destination</div>
+          </div>
+        </button>
+
+        <button type="button" class="search-field is-active" id="sfCheckIn">
+          <span class="sf-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </span>
+          <div class="sf-text">
+            <div class="sf-label">Check in</div>
+            <div class="sf-sub" id="heroCheckInSub">Add date</div>
+          </div>
+        </button>
+
+        <button type="button" class="search-field" id="sfCheckOut">
+          <span class="sf-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </span>
+          <div class="sf-text">
+            <div class="sf-label">Check out</div>
+            <div class="sf-sub" id="heroCheckOutSub">Add date</div>
+          </div>
+        </button>
+
+        <button type="button" class="search-field" id="sfVisitors">
+          <span class="sf-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          <div class="sf-text">
+            <div class="sf-label">Visitors</div>
+            <div class="sf-sub" id="heroVisitorsSub">Add guests</div>
+          </div>
+        </button>
+      </div>
+
+      <button type="button" class="search-send" id="searchSendBtn" aria-label="Search Bangkok stays">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg>
+      </button>
+
+      <!-- Location Popover -->
+      <div class="popover" id="heroLocationPopover" style="left:12px;width:270px;padding:12px;">
+        <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--light-muted);padding:4px 10px 8px;">Bangkok Neighborhoods</div>
+        <button type="button" class="nav-drop-item" onclick="selectHeroLocation('Bangkok', 'Choose the destination', '')">All Bangkok</button>
+        <button type="button" class="nav-drop-item" onclick="selectHeroLocation('Khlong San', 'Riverside Teak Villas', 'Khlong San')">Khlong San · Riverside</button>
+        <button type="button" class="nav-drop-item" onclick="selectHeroLocation('Thonburi', 'Canal & Heritage Stays', 'Thonburi')">Thonburi · Heritage</button>
+        <button type="button" class="nav-drop-item" onclick="selectHeroLocation('Sathorn', 'Skyline Condos', 'Sathorn')">Sathorn · Skyline</button>
+        <button type="button" class="nav-drop-item" onclick="selectHeroLocation('Silom', 'Night Suites', 'Silom')">Silom · Central</button>
+        <button type="button" class="nav-drop-item" onclick="selectHeroLocation('Bang Rak', 'Lantern Deck Stays', 'Bang Rak')">Bang Rak · Old Town</button>
+        <button type="button" class="nav-drop-item" onclick="selectHeroLocation('Sukhumvit', 'Pool Cabanas', 'Sukhumvit')">Sukhumvit · Modern</button>
+        <button type="button" class="nav-drop-item" onclick="selectHeroLocation('Charoen Krung', 'Grand Residences', 'Charoen Krung')">Charoen Krung · Arts</button>
+        <button type="button" class="nav-drop-item" onclick="selectHeroLocation('Bang Na', 'Palm Court Resorts', 'Bang Na')">Bang Na · Retreat</button>
+      </div>
+
+      <!-- Calendar Popover -->
+      <div class="popover cal-popover" id="heroCalPopover">
+        <div class="cal-head">
+          <button type="button" class="cal-nav" id="calPrevBtn">‹</button>
+          <div class="cal-month" id="calMonthLabel">December 2026</div>
+          <button type="button" class="cal-nav" id="calNextBtn">›</button>
+        </div>
+        <div class="cal-dow">
+          <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <!-- Visitors Popover -->
+      <div class="popover visitors-popover" id="heroVisitorsPopover">
+        <div class="stepper-row">
+          <div>
+            <div style="font-weight:700;font-size:14.5px;">Adults</div>
+            <div style="font-size:12px;color:var(--light-muted);">Ages 13+</div>
+          </div>
+          <div class="stepper-ctrl">
+            <button type="button" class="step-btn" onclick="adjustGuests('adults', -1)">−</button>
+            <span id="popAdultsCount" style="min-width:18px;text-align:center;font-weight:700;">2</span>
+            <button type="button" class="step-btn" onclick="adjustGuests('adults', 1)">+</button>
+          </div>
+        </div>
+        <div class="stepper-row">
+          <div>
+            <div style="font-weight:700;font-size:14.5px;">Children</div>
+            <div style="font-size:12px;color:var(--light-muted);">Ages 2–12</div>
+          </div>
+          <div class="stepper-ctrl">
+            <button type="button" class="step-btn" onclick="adjustGuests('children', -1)">−</button>
+            <span id="popChildrenCount" style="min-width:18px;text-align:center;font-weight:700;">0</span>
+            <button type="button" class="step-btn" onclick="adjustGuests('children', 1)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Destinations: cities like Bangkok -->
+  <section class="destinations-section" id="destinations">
+    <div class="dest-head">
+      <h2 class="stays-heading">More Cities Like Bangkok</h2>
+      <div class="dest-chips" id="destCountryChips">
+        <button type="button" class="dest-chip active" data-country="" onclick="filterDestinationsByCountry('', this)">All</button>
+        <button type="button" class="dest-chip" data-country="Thailand" onclick="filterDestinationsByCountry('Thailand', this)">Thailand</button>
+        <button type="button" class="dest-chip" data-country="Vietnam" onclick="filterDestinationsByCountry('Vietnam', this)">Vietnam</button>
+        <button type="button" class="dest-chip" data-country="Malaysia" onclick="filterDestinationsByCountry('Malaysia', this)">Malaysia</button>
+        <button type="button" class="dest-chip" data-country="Taiwan" onclick="filterDestinationsByCountry('Taiwan', this)">Taiwan</button>
+        <button type="button" class="dest-chip" data-country="Hong Kong" onclick="filterDestinationsByCountry('Hong Kong', this)">Hong Kong</button>
+        <button type="button" class="dest-chip" data-country="Singapore" onclick="filterDestinationsByCountry('Singapore', this)">Singapore</button>
+        <button type="button" class="dest-chip" data-country="Indonesia" onclick="filterDestinationsByCountry('Indonesia', this)">Indonesia</button>
+      </div>
+    </div>
+    <div class="dest-track" id="destTrack">
+      {% for d in destinations %}
+      <button type="button" class="dest-card" data-city="{{ d.city }}" data-country="{{ d.country }}" onclick="filterDestination('{{ d.city|escapejs }}', '{{ d.country|escapejs }}')" aria-label="Stays in {{ d.city }}, {{ d.country }}">
+        <img src="{{ d.image }}" alt="{{ d.city }}, {{ d.country }}" loading="lazy" />
+        <span class="dest-info">
+          <span class="dest-city">{{ d.city }}</span>
+          <span class="dest-tag" style="display:block;">{{ d.tagline }}</span>
+          <span class="dest-count">{{ d.country }} · {{ d.count }} stay{{ d.count|pluralize }}</span>
+        </span>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- 6. Recomended Places to Stay -->
+  <section class="stays-section" id="stays">
+    <div class="stays-head">
+      <h2 class="stays-heading">Recomended Places to Stay</h2>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <select class="sort-select" id="staysSort" onchange="sortStays(this.value)" aria-label="Sort stays">
+          <option value="recommended">Recommended</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+          <option value="rating">Top rated</option>
+        </select>
+        <button type="button" class="see-all-btn" id="seeAllBtn">See All</button>
+      </div>
+    </div>
+    <div class="filter-banner" id="filterBanner">
+      <span id="filterSummary"></span>
+      <button type="button" class="see-all-btn" style="padding:5px 14px;font-size:12px;" onclick="resetStaysFilter()">Clear Filter</button>
+    </div>
+    <div class="stays-grid" id="staysGrid"></div>
+  </section>
+
+  <!-- 7. Property Detail Page -->
+  <section class="detail-view" id="detailView" aria-hidden="true">
+    <div class="detail-peach-band"></div>
+    <div class="detail-inner" id="detailInner">
+      <div class="breadcrumb detail-block">
+        <button type="button" id="crumbHomeBtn">Home</button>
+        <span>›</span>
+        <span>Type of places to stay</span>
+        <span>›</span>
+        <span id="crumbCategory">Villas</span>
+        <span>›</span>
+        <span class="muted" id="crumbTitle">Riverside Teak Villa, Khlong San, Bangkok</span>
+      </div>
+
+      <div class="detail-grid">
+        <!-- Left column -->
+        <div>
+          <div class="detail-main-photo is-hidden" id="detailMainPhotoWrap">
+            <img id="detailMainImg700" src="" alt="" />
+            <img id="detailMainImg1400" src="" alt="" style="opacity:0;" />
+            <button type="button" class="heart-btn" id="detailHeartBtn" aria-label="Save to wishlist">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+          </div>
+          <div class="detail-interiors detail-block" id="detailInteriors"></div>
+        </div>
+
+        <!-- Right column -->
+        <div>
+          <div class="detail-block">
+            <h1 class="detail-title" id="detailName"></h1>
+            <div class="host-row">
+              <span>Hosted by</span>
+              <img id="detailHostAvatar" src="" alt="Ploy Sirikul" />
+              <strong id="detailHostName" style="color:var(--ink);">Ploy Sirikul</strong>
+            </div>
+            <h2 class="about-heading" id="detailAboutHeading"></h2>
+            <p class="about-copy" id="detailAboutCopy"></p>
+          </div>
+
+          <div class="booking-card detail-block">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;">
+              <div class="booking-price" id="detailPrice">$1,300 <span>/night</span></div>
+              <span id="detailRoomTypeTag" style="font-size:12px;color:var(--light-muted);font-weight:600;"></span>
+            </div>
+
+            <div class="room-pills" id="detailRoomPills"></div>
+
+            <div class="booking-dates-box">
+              <button type="button" class="booking-date-cell" id="detailCheckInBtn">
+                <div class="bdc-lbl">Check In</div>
+                <div class="bdc-val" id="detailCheckInVal">Dec 22, 2026</div>
+              </button>
+              <button type="button" class="booking-date-cell" id="detailCheckOutBtn">
+                <div class="bdc-lbl">Check Out</div>
+                <div class="bdc-val" id="detailCheckOutVal">Dec 27, 2026</div>
+              </button>
+            </div>
+
+            <!-- Inline Detail Calendar Popover -->
+            <div class="popover" id="detailCalPopover" style="position:relative;top:8px;left:0;width:100%;margin-bottom:8px;">
+              <div class="cal-head">
+                <button type="button" class="cal-nav" id="dCalPrevBtn">‹</button>
+                <div class="cal-month" id="dCalMonthLabel">December 2026</div>
+                <button type="button" class="cal-nav" id="dCalNextBtn">›</button>
+              </div>
+              <div class="cal-dow">
+                <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+              </div>
+              <div class="cal-grid" id="dCalGrid"></div>
+            </div>
+
+            <div class="detail-guests-row">
+              <div>
+                <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--light-muted);font-weight:700;">Guests</div>
+                <div id="detailGuestsVal" style="font-size:14px;font-weight:600;margin-top:2px;">2 guests</div>
+              </div>
+              <div class="stepper-ctrl">
+                <button type="button" class="step-btn" onclick="adjustDetailGuests(-1)">−</button>
+                <span id="detailGuestsNum" style="font-weight:700;min-width:18px;text-align:center;">2</span>
+                <button type="button" class="step-btn" onclick="adjustDetailGuests(1)">+</button>
+              </div>
+            </div>
+
+            <div class="avail-line">
+              <span id="detailPriceBreakdown">5 nights · Taxes included</span>
+              <span class="avail-badge" id="detailAvailBadge">Checking availability…</span>
+            </div>
+
+            <button type="button" class="book-now-btn" id="bookNowBtn">Book Now</button>
+            <div id="bookingConfirmBanner" style="display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:#ecfdf3;color:#14532d;font-size:13.5px;"></div>
+          </div>
+
+          <div class="rating-band detail-block">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong id="detailRatingVal" style="font-size:20px;">4.8</strong>
+              <span id="detailReviewCount" style="font-size:13.5px;color:var(--light-muted);">(128 reviews)</span>
+              <span style="display:inline-flex;gap:2px;color:var(--heart);">★★★★★</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="avatar-stack">
+                <img src="{% static 'travel/images/avatar-1.webp' %}" alt="Reviewer 1" />
+                <img src="{% static 'travel/images/avatar-2.webp' %}" alt="Reviewer 2" />
+                <img src="{% static 'travel/images/avatar-3.webp' %}" alt="Reviewer 3" />
+              </div>
+              <button type="button" class="rate-now-btn" id="rateNowBtn">Rate Now</button>
+            </div>
+          </div>
+
+          <div class="detail-block" style="margin-top:20px;">
+            <h3 class="gilda" style="font-size:20px;">Amenities</h3>
+            <div class="amenities-grid">
+              <div class="amenity-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                <span>Wi-Fi</span>
+              </div>
+              <div class="amenity-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 22h8"/><path d="M12 11v11"/><path d="M17 3l-5 8-5-8h10z"/></svg>
+                <span>Personal Bar</span>
+              </div>
+              <div class="amenity-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M4 13l4-7h8l4 7"/></svg>
+                <span>Private Pier</span>
+              </div>
+              <div class="amenity-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+                <span>Superhost</span>
+              </div>
+              <div class="amenity-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+                <span>Own Cinema</span>
+              </div>
+              <div class="amenity-item">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18h18"/><path d="M5 18a7 7 0 0 1 14 0"/><path d="M12 7v4"/></svg>
+                <span>Room Service</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="reviews-list detail-block" id="detailReviewsList"></div>
+        </div>
+      </div>
+
+      <div class="similar-section detail-block">
+        <h2 class="stays-heading">Similar Places to Stay</h2>
+        <div class="similar-grid" id="similarGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeModal('authModal')">×</button>
+      <div class="m-tabs">
+        <button type="button" class="m-tab active" id="tabSignInBtn" onclick="switchAuthTab('login')">Sign In</button>
+        <button type="button" class="m-tab" id="tabRegisterBtn" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+      <div id="authModalError" style="display:none;padding:10px 12px;border-radius:10px;background:#fee2e2;color:#991b1b;font-size:13.5px;margin-bottom:12px;"></div>
+
+      <form id="modalLoginForm">
+        <div class="m-field">
+          <label>Email or Username</label>
+          <input type="text" name="identifier" placeholder="ananda@krungtravel.com" required />
+        </div>
+        <div class="m-field">
+          <label>Password</label>
+          <input type="password" name="password" required />
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;">
+          <a href="{% url 'password_reset' %}" style="color:var(--ink);font-weight:600;">Forgot password?</a>
+        </div>
+        <button type="submit" class="book-now-btn" style="margin-top:0;">Sign In</button>
+      </form>
+
+      <form id="modalRegisterForm" style="display:none;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="m-field"><label>First Name</label><input type="text" name="first_name" required /></div>
+          <div class="m-field"><label>Last Name</label><input type="text" name="last_name" required /></div>
+        </div>
+        <div class="m-field"><label>Username</label><input type="text" name="username" required /></div>
+        <div class="m-field"><label>Email</label><input type="email" name="email" required /></div>
+        <div class="m-field"><label>Phone</label><input type="tel" name="phone" placeholder="+66 81 234 5678" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="m-field"><label>Password</label><input type="password" name="password1" required /></div>
+          <div class="m-field"><label>Confirm</label><input type="password" name="password2" required /></div>
+        </div>
+        <button type="submit" class="book-now-btn" style="margin-top:4px;">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Guest Details + Razorpay Sandbox Checkout Modal -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeModal('checkoutModal')">×</button>
+      <div class="rzp-head">
+        <div style="font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.75;">Krung Travel · Razorpay Checkout</div>
+        <h3 class="gilda" style="font-size:26px;margin-top:4px;" id="rzpPropTitle">Riverside Teak Villa</h3>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;">
+          <span id="rzpDatesInfo" style="font-size:13px;opacity:.85;">5 nights · 2 guests</span>
+          <strong id="rzpAmountInfo" style="font-size:22px;">$7,150.00</strong>
+        </div>
+      </div>
+
+      <div id="checkoutStepGuest">
+        <div class="m-field"><label>Guest Full Name</label><input type="text" id="chkGuestName" required /></div>
+        <div class="m-field"><label>Confirmation Email</label><input type="email" id="chkGuestEmail" required /></div>
+        <div class="m-field"><label>Phone Number</label><input type="tel" id="chkGuestPhone" placeholder="+66 81 234 5678" /></div>
+        <div class="m-field"><label>Special Requests (optional)</label><textarea id="chkSpecialReq" rows="2" placeholder="Private longtail pier pickup, late check-in..."></textarea></div>
+        <div id="checkoutErr" style="display:none;color:#991b1b;background:#fee2e2;padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:10px;"></div>
+        <button type="button" class="book-now-btn" id="proceedRazorpayBtn" style="margin-top:4px;">Continue to Razorpay Payment</button>
+      </div>
+
+      <div id="checkoutStepPay" style="display:none;">
+        <p style="font-size:13.5px;color:var(--muted);">Order ID: <strong id="rzpOrderIdDisplay"></strong></p>
+        <div class="rzp-methods">
+          <button type="button" class="rzp-method active" onclick="selectRzpMethod('card', this)">
+            <div style="font-weight:700;font-size:14px;">Card</div>
+            <div style="font-size:12px;color:var(--light-muted);">Visa, Mastercard, Amex</div>
+          </button>
+          <button type="button" class="rzp-method" onclick="selectRzpMethod('upi', this)">
+            <div style="font-weight:700;font-size:14px;">UPI / QR</div>
+            <div style="font-size:12px;color:var(--light-muted);">Instant PromptPay / UPI</div>
+          </button>
+          <button type="button" class="rzp-method" onclick="selectRzpMethod('netbanking', this)">
+            <div style="font-weight:700;font-size:14px;">Netbanking</div>
+            <div style="font-size:12px;color:var(--light-muted);">Major Banks</div>
+          </button>
+          <button type="button" class="rzp-method" onclick="selectRzpMethod('wallet', this)">
+            <div style="font-weight:700;font-size:14px;">Wallets</div>
+            <div style="font-size:12px;color:var(--light-muted);">Apple / Google / TrueMoney</div>
+          </button>
+        </div>
+        <div id="payErr" style="display:none;color:#991b1b;background:#fee2e2;padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:10px;"></div>
+        <button type="button" class="book-now-btn" id="confirmSandboxPayBtn" style="margin-top:0;">Authorize & Complete Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rate Now Review Modal -->
+  <div class="modal-backdrop" id="reviewModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeModal('reviewModal')">×</button>
+      <h3 class="gilda" style="font-size:28px;margin-bottom:6px;">Rate Your Experience</h3>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px;" id="reviewModalSub"></p>
+      <form id="reviewForm">
+        <div class="m-field">
+          <label>Rating</label>
+          <div id="starPicker" style="display:flex;gap:8px;font-size:26px;color:var(--star);">
+            <button type="button" data-val="1" style="background:none;border:none;color:inherit;font-size:inherit;">★</button>
+            <button type="button" data-val="2" style="background:none;border:none;color:inherit;font-size:inherit;">★</button>
+            <button type="button" data-val="3" style="background:none;border:none;color:inherit;font-size:inherit;">★</button>
+            <button type="button" data-val="4" style="background:none;border:none;color:inherit;font-size:inherit;">★</button>
+            <button type="button" data-val="5" style="background:none;border:none;color:inherit;font-size:inherit;">★</button>
+          </div>
+        </div>
+        <div class="m-field"><label>Headline</label><input type="text" name="title" placeholder="Unforgettable sunset by the Chao Phraya" required /></div>
+        <div class="m-field"><label>Your Review</label><textarea name="comment" rows="3" required placeholder="Share your stay highlights..."></textarea></div>
+        <div id="reviewErr" style="display:none;color:#991b1b;background:#fee2e2;padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:10px;"></div>
+        <button type="submit" class="book-now-btn" style="margin-top:4px;">Submit Review</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Photo Gallery Lightbox Modal -->
+  <div class="modal-backdrop" id="galleryModal">
+    <div class="modal-box" style="max-width:780px;padding:18px;">
+      <button type="button" class="modal-close" onclick="closeModal('galleryModal')" style="z-index:5;">×</button>
+      <div style="position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#1d1a1c;">
+        <img id="galleryMainImg" src="" alt="Gallery view" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        <button type="button" onclick="stepGallery(-1)" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.9);font-size:20px;">‹</button>
+        <button type="button" onclick="stepGallery(1)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:rgba(255,255,255,.9);font-size:20px;">›</button>
+      </div>
+      <div id="galleryThumbs" style="display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:4px;"></div>
+    </div>
+  </div>
+
+  <!-- Contact / Host Modal -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeModal('infoModal')">×</button>
+      <h3 class="gilda" style="font-size:28px;margin-bottom:8px;" id="infoModalTitle">Bangkok Concierge</h3>
+      <p style="font-size:14.5px;line-height:1.6;color:var(--muted);margin-bottom:18px;" id="infoModalBody"></p>
+      <div id="infoModalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    let CSRF_TOKEN = "{{ csrf_token }}";
+    function getCsrfToken() {
+      const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+      return m ? decodeURIComponent(m[1]) : CSRF_TOKEN;
+    }
+    // Escape user-controlled text before putting it into innerHTML.
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    let CURRENT_USER = {{ user_json|safe }};
+    let ALL_PROPERTIES = {{ properties_json|safe }};
+    const DESTINATIONS = {{ destinations_json|safe }};
+    let BOOKED_PROPERTY_IDS = new Set({{ booked_property_ids_json|safe }});
+    const INITIAL_PROPERTY_SLUG = "{{ initial_property_slug|escapejs }}";
+
+    const SLIDE_CAPTIONS = (DESTINATIONS.length ? DESTINATIONS : [{ city: "Bangkok", country: "Thailand", tagline: "" }]).map(d => ({
+      title: `Discover ${d.city}`,
+      desc: d.city === "Bangkok"
+        ? "Discover Bangkok's best places to stay and visit. Find suitable ones for you and your family"
+        : `${d.tagline} — beautiful stays in ${d.city}, ${d.country}. Pick a city below to explore.`,
+      pos: "center 55%"
+    }));
+
+    /* 2. Custom cursor */
+    (function initCursor() {
+      const cursor = document.getElementById('cursor');
+      if (!cursor) return;
+      if (new URLSearchParams(location.search).has('rec')) {
+        document.body.classList.add('is-rec');
+      }
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+        const clickable = e.target.closest('a, button, [role="button"], .card, .thumb, .search-field, .cal-day:not(.disabled), .interior-thumb, input, select, textarea');
+        cursor.classList.toggle('is-hover', !!clickable);
+      });
+      document.addEventListener('mousedown', () => cursor.classList.add('is-down'));
+      document.addEventListener('mouseup', () => cursor.classList.remove('is-down'));
+    })();
+
+    /* 4. Hero state, rail geometry, wipe & parallax */
+    const heroEl = document.getElementById('hero');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const slidePhotos = slides.map(s => s.querySelector('.slide-photo'));
+    const slidesStack = document.getElementById('slidesStack');
+    const cloudBottomBank = document.getElementById('cloudBottomBank');
+    const cloudTopLayer = document.getElementById('cloudTopLayer');
+    const heroRail = document.getElementById('heroRail');
+    const ringInner = document.getElementById('ringInner');
+    const ringOuter = document.getElementById('ringOuter');
+    const railConnector = document.getElementById('railConnector');
+    const railCaption = document.getElementById('railCaption');
+    const captionBar = document.getElementById('captionBar');
+    const captionTitle = document.getElementById('captionTitle');
+    const captionDesc = document.getElementById('captionDesc');
+    const wipeMist = document.getElementById('wipeMist');
+
+    const thumbTop = document.getElementById('thumbTop'); // previous city
+    const thumbMid = document.getElementById('thumbMid'); // current city
+    const thumbBot = document.getElementById('thumbBot'); // next city
+    const railColumnThumbs = [thumbTop, thumbMid, thumbBot];
+    const SLIDE_COUNT = slides.length || 1;
+
+    // Show hotels of the city currently on the hero slide.
+    function showStaysForCity(dest) {
+      if (!dest) return;
+      const list = ALL_PROPERTIES.filter(p => (p.city || '') === dest.city);
+      if (!list.length) return;
+      renderStaysGrid(list);
+      document.getElementById('filterSummary').textContent = `Showing ${list.length} stay${list.length === 1 ? '' : 's'} in ${dest.city}, ${dest.country}`;
+      document.getElementById('filterBanner').classList.add('visible');
+    }
+
+    // First hotel of every city first, then the rest (so other cities are visible at once).
+    function mixedCityOrder(list) {
+      const seen = new Set();
+      const firsts = [], rest = [];
+      list.forEach(p => {
+        const key = `${p.city || ''}|${p.country || ''}`;
+        if (!seen.has(key)) { seen.add(key); firsts.push(p); } else { rest.push(p); }
+      });
+      return [...firsts, ...rest];
+    }
+
+    // Point the 3 rail thumbs at [previous, current, next] city slides.
+    function syncRailThumbs(targetSlide) {
+      if (!SLIDE_COUNT) return;
+      const mod = (n) => ((n % SLIDE_COUNT) + SLIDE_COUNT) % SLIDE_COUNT;
+      const windowSlides = [mod(targetSlide - 1), targetSlide, mod(targetSlide + 1)];
+      railColumnThumbs.forEach((btn, i) => {
+        const idx = windowSlides[i];
+        btn.dataset.slide = idx;
+        const photo = slidePhotos[idx];
+        if (photo) btn.style.backgroundImage = photo.style.backgroundImage;
+        btn.setAttribute('aria-label', SLIDE_CAPTIONS[idx] ? SLIDE_CAPTIONS[idx].title : 'City');
+      });
+      document.querySelectorAll('.city-pill').forEach(pill => {
+        const isActive = Number(pill.dataset.slide) === targetSlide;
+        pill.classList.toggle('is-active', isActive);
+        if (isActive) pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    }
+
+    let activeSlide = 0;
+    let heroManualCity = false; // user tapped a city: stop auto-rotating the hero
+    let manualStaysLock = false; // user explicitly filtered stays from a destination card
+    let wipeInProgress = false;
+    let slideStartTime = performance.now();
+    let pointerX = 0, pointerY = 0;
+    let autoTimer = null;
+    let captionTimer = null;
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+    function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2; }
+
+    function layoutRail(targetSlide = activeSlide) {
+      const vw = window.innerWidth;
+      const heroH = Math.max(680, window.innerHeight);
+      const centerX = vw * 0.855;
+      const startTop = 74 + heroH * 0.085;
+
+      const activeSize = clamp(vw * 0.113, 96, 190);
+      const inactiveSize = clamp(vw * 0.054, 46, 92);
+      const gap = Math.max(8, vw * 0.009);
+
+      let yCursor = startTop;
+      let activeRect = null;
+
+      railColumnThumbs.forEach((btn) => {
+        const slideIdx = Number(btn.dataset.slide);
+        const isActive = slideIdx === targetSlide;
+        const size = isActive ? activeSize : inactiveSize;
+        const left = centerX - size / 2;
+        const top = yCursor;
+
+        btn.style.width = `${size}px`;
+        btn.style.height = `${size}px`;
+        btn.style.left = `${left}px`;
+        btn.style.top = `${top}px`;
+        btn.classList.toggle('is-active', isActive);
+
+        if (isActive) {
+          activeRect = { left, top, size, cx: centerX, cy: top + size / 2 };
+        }
+        yCursor += size + gap;
+      });
+
+      if (activeRect) {
+        const rIn = activeSize / 2 + vw * 0.05;
+        const rOut = activeSize / 2 + vw * 0.108;
+
+        ringInner.style.width = `${rIn * 2}px`;
+        ringInner.style.height = `${rIn * 2}px`;
+        ringInner.style.left = `${activeRect.cx - rIn}px`;
+        ringInner.style.top = `${activeRect.cy - rIn}px`;
+
+        ringOuter.style.width = `${rOut * 2}px`;
+        ringOuter.style.height = `${rOut * 2}px`;
+        ringOuter.style.left = `${activeRect.cx - rOut}px`;
+        ringOuter.style.top = `${activeRect.cy - rOut}px`;
+
+        const connLen = Math.max(40, vw * 0.047);
+        const connLeft = activeRect.left - vw * 0.008 - connLen;
+        railConnector.style.width = `${connLen}px`;
+        railConnector.style.left = `${connLeft}px`;
+        railConnector.style.top = `${activeRect.cy - 1.5}px`;
+
+        const barH = Math.max(84, vw * 0.065);
+        captionBar.style.height = `${barH}px`;
+        railCaption.style.right = `${vw - connLeft + 18}px`;
+        railCaption.style.top = `${activeRect.cy}px`;
+      }
+    }
+
+    function applyScrollAndNav() {
+      const y = window.scrollY;
+      const vh = window.innerHeight || 800;
+      const nav = document.getElementById('mainNav');
+      const detailOpen = document.getElementById('detailView').classList.contains('open');
+      nav.classList.toggle('is-solid', detailOpen || y > vh * 0.30);
+
+      slidesStack.style.transform = `translate3d(0, ${y * 0.42}px, 0)`;
+      const cloudScale = 1 + 0.35 * (y / vh);
+      cloudBottomBank.style.transform = `translate3d(0, ${-y * 0.38}px, 0) scale(${cloudScale})`;
+      cloudTopLayer.style.opacity = String(clamp(y / (0.45 * vh), 0, 1));
+      cloudTopLayer.style.transform = `translate3d(0, ${-y * 0.14}px, 0)`;
+      heroRail.style.transform = `translate3d(0, ${y * 0.2}px, 0)`;
+      heroRail.style.opacity = String(clamp(1 - y / (0.5 * vh), 0, 1));
+    }
+
+    function runKenBurnsLoop(now) {
+      if (!wipeInProgress) {
+        const elapsed = Math.min(12, (now - slideStartTime) / 1000);
+        const scale = 1.04 + elapsed * 0.0035;
+        const tx = pointerX * 0.6;
+        const ty = pointerY * 0.5;
+        slidePhotos[activeSlide].style.transform = `translate3d(${tx}%, ${ty}%, 0) scale(${scale})`;
+      }
+      requestAnimationFrame(runKenBurnsLoop);
+    }
+
+    function jumpToSlide(targetIdx) {
+      if (targetIdx === activeSlide || wipeInProgress || targetIdx < 0 || targetIdx >= SLIDE_COUNT) return;
+      wipeInProgress = true;
+      clearTimeout(autoTimer);
+      clearTimeout(captionTimer);
+
+      const outIdx = activeSlide;
+      const inSlide = slides[targetIdx];
+      const outSlide = slides[outIdx];
+      const inPhoto = slidePhotos[targetIdx];
+      const outPhoto = slidePhotos[outIdx];
+
+      activeSlide = targetIdx;
+      syncRailThumbs(targetIdx);
+      layoutRail(targetIdx);
+      railConnector.classList.remove('is-visible');
+      railCaption.classList.remove('is-visible');
+
+      // Stagger words on incoming slide
+      inSlide.classList.remove('words-shown');
+      inSlide.querySelectorAll('.word').forEach((w, idx) => {
+        w.style.transitionDelay = `${idx * 90}ms`;
+      });
+
+      // Layer incoming above outgoing
+      slides.forEach((s, i) => {
+        s.style.zIndex = (i === targetIdx) ? '3' : (i === outIdx ? '2' : '1');
+        s.classList.toggle('is-visible', i === targetIdx || i === outIdx);
+      });
+      inSlide.classList.add('words-shown');
+
+      captionTimer = setTimeout(() => {
+        captionTitle.textContent = SLIDE_CAPTIONS[targetIdx].title;
+        captionDesc.textContent = SLIDE_CAPTIONS[targetIdx].desc;
+        railConnector.classList.add('is-visible');
+        railCaption.classList.add('is-visible');
+        const dest = DESTINATIONS[targetIdx];
+        if (dest && !manualStaysLock) {
+          searchAreaQuery = dest.city === 'Bangkok' ? '' : dest.city;
+          document.getElementById('locLabel').textContent = dest.city;
+          document.getElementById('locSub').textContent = dest.country;
+          showStaysForCity(dest);
+        }
+      }, 650);
+
+      const duration = 1250;
+      const start = performance.now();
+
+      function step(now) {
+        const raw = clamp((now - start) / duration, 0, 1);
+        const p = easeInOutCubic(raw);
+
+        const solidStop = p * 135 - 35;
+        const midStop = p * 135 - 17.5;
+        const clearStop = p * 135;
+
+        const mask = `linear-gradient(to left, rgba(0,0,0,1) ${solidStop}%, rgba(0,0,0,.6) ${midStop}%, rgba(0,0,0,0) ${clearStop}%)`;
+        inSlide.style.webkitMaskImage = mask;
+        inSlide.style.maskImage = mask;
+
+        const inScale = 1.12 - 0.08 * p;
+        const inX = 2 * (1 - p);
+        inPhoto.style.transform = `translate3d(${inX}%, 0, 0) scale(${inScale})`;
+
+        const outScale = 1.04 + 0.05 * p;
+        const outX = -2 * p;
+        outPhoto.style.transform = `translate3d(${outX}%, 0, 0) scale(${outScale})`;
+
+        const mistLeft = 100 - midStop;
+        wipeMist.style.left = `${mistLeft}%`;
+        wipeMist.style.opacity = String(0.95 * Math.sin(Math.PI * raw));
+
+        if (raw < 1) {
+          requestAnimationFrame(step);
+        } else {
+          inSlide.style.webkitMaskImage = '';
+          inSlide.style.maskImage = '';
+          outSlide.classList.remove('is-visible', 'words-shown');
+          outSlide.style.zIndex = '1';
+          inSlide.style.zIndex = '2';
+          wipeMist.style.opacity = '0';
+          slideStartTime = performance.now();
+          wipeInProgress = false;
+          scheduleAutoAdvance();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function scheduleAutoAdvance() {
+      clearTimeout(autoTimer);
+      if (heroManualCity || SLIDE_COUNT < 2) return;
+      autoTimer = setTimeout(() => {
+        jumpToSlide((activeSlide + 1) % SLIDE_COUNT);
+      }, 5200);
+    }
+
+    // Manual city pick (pill/thumb): switch slide + hotels and stop auto-rotation.
+    function userJumpToSlide(targetIdx) {
+      heroManualCity = true;
+      manualStaysLock = false;
+      jumpToSlide(targetIdx);
+    }
+
+    railColumnThumbs.forEach(btn => {
+      btn.addEventListener('click', () => userJumpToSlide(Number(btn.dataset.slide)));
+    });
+
+    heroEl.addEventListener('mousemove', (e) => {
+      pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    window.addEventListener('scroll', applyScrollAndNav, { passive: true });
+    window.addEventListener('resize', () => layoutRail(activeSlide));
+
+    // 4.5 Intro on load
+    window.addEventListener('DOMContentLoaded', () => {
+      syncRailThumbs(0);
+      layoutRail(0);
+      applyScrollAndNav();
+
+      slides[0].querySelectorAll('.word').forEach((w, idx) => {
+        w.style.transitionDelay = `${idx * 90}ms`;
+      });
+
+      setTimeout(() => {
+        heroEl.classList.add('intro-ready');
+      }, 250);
+
+      [thumbTop, thumbMid, thumbBot].forEach((t, idx) => {
+        setTimeout(() => t.classList.add('is-shown'), 350 + idx * 140);
+      });
+
+      setTimeout(() => {
+        railConnector.classList.add('is-visible');
+        railCaption.classList.add('is-visible');
+      }, 900);
+
+      requestAnimationFrame(runKenBurnsLoop);
+      scheduleAutoAdvance();
+      renderStaysGrid(mixedCityOrder(ALL_PROPERTIES));
+      refreshAccountUI();
+
+      if (INITIAL_PROPERTY_SLUG) {
+        const match = ALL_PROPERTIES.find(p => p.slug === INITIAL_PROPERTY_SLUG);
+        if (match) {
+          setTimeout(() => openPropertyDetail(match.id, null), 400);
+        }
+      }
+    });
+
+    /* 5. Search bar + Calendar + Visitors */
+    let searchCheckIn = null;
+    let searchCheckOut = null;
+    let pickingOut = false;
+    let searchAdults = 2, searchChildren = 0;
+
+    // Server "today" (site timezone) so calendars and default dates stay valid year-round.
+    const SERVER_TODAY = (() => {
+      const parts = ("{{ server_today }}").split("-").map(Number);
+      if (parts.length === 3 && parts.every(n => !Number.isNaN(n))) {
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    })();
+    function addDays(dateObj, days) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+    const DEFAULT_CHECK_IN = addDays(SERVER_TODAY, 1);
+    const DEFAULT_CHECK_OUT = addDays(SERVER_TODAY, 6);
+    let calYear = SERVER_TODAY.getFullYear(), calMonth = SERVER_TODAY.getMonth();
+
+    const sfLocation = document.getElementById('sfLocation');
+    const sfCheckIn = document.getElementById('sfCheckIn');
+    const sfCheckOut = document.getElementById('sfCheckOut');
+    const sfVisitors = document.getElementById('sfVisitors');
+    const heroCalPopover = document.getElementById('heroCalPopover');
+    const heroVisitorsPopover = document.getElementById('heroVisitorsPopover');
+
+    const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const SHORT_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+    function toIso(d) {
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function fmtShort(d) { return `${SHORT_MONTHS[d.getMonth()]} ${d.getDate()}`; }
+    function fmtFull(d) { return `${SHORT_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
+
+    function setRaisedField(fieldEl) {
+      [sfLocation, sfCheckIn, sfCheckOut, sfVisitors].forEach(f => f.classList.remove('is-active'));
+      if (fieldEl) fieldEl.classList.add('is-active');
+    }
+
+    function renderHeroCalendar() {
+      document.getElementById('calMonthLabel').textContent = `${MONTHS[calMonth]} ${calYear}`;
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+
+      const first = new Date(calYear, calMonth, 1);
+      const startOffset = (first.getDay() + 6) % 7; // Monday first
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      for (let i = 0; i < startOffset; i++) {
+        const blank = document.createElement('span');
+        grid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(calYear, calMonth, day);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-day';
+        btn.textContent = day;
+
+        const isStart = searchCheckIn && toIso(d) === toIso(searchCheckIn);
+        const isEnd = searchCheckOut && toIso(d) === toIso(searchCheckOut);
+        const inRange = searchCheckIn && searchCheckOut && d > searchCheckIn && d < searchCheckOut;
+
+        if (isStart) btn.classList.add('is-start');
+        if (isEnd) btn.classList.add('is-end');
+        if (inRange) btn.classList.add('in-range');
+
+        if (d < SERVER_TODAY) {
+          btn.classList.add('disabled');
+        }
+        if (pickingOut && searchCheckIn && d <= searchCheckIn) {
+          btn.classList.add('disabled');
+        }
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (d < SERVER_TODAY) return;
+          if (!pickingOut || !searchCheckIn || d <= searchCheckIn) {
+            searchCheckIn = d;
+            searchCheckOut = null;
+            pickingOut = true;
+            document.getElementById('heroCheckInSub').textContent = fmtShort(d);
+            document.getElementById('heroCheckOutSub').textContent = 'Add date';
+            setRaisedField(sfCheckOut);
+            renderHeroCalendar();
+          } else {
+            searchCheckOut = d;
+            pickingOut = false;
+            document.getElementById('heroCheckOutSub').textContent = fmtShort(d);
+            renderHeroCalendar();
+            heroCalPopover.classList.remove('open');
+            setRaisedField(sfVisitors);
+            heroVisitorsPopover.classList.add('open');
+          }
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    document.getElementById('calPrevBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const prevY = calMonth === 0 ? calYear - 1 : calYear;
+      const prevM = calMonth === 0 ? 11 : calMonth - 1;
+      if (prevY < SERVER_TODAY.getFullYear() || (prevY === SERVER_TODAY.getFullYear() && prevM < SERVER_TODAY.getMonth())) return;
+      calYear = prevY;
+      calMonth = prevM;
+      renderHeroCalendar();
+    });
+    document.getElementById('calNextBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderHeroCalendar();
+    });
+
+    let searchAreaQuery = '';
+    const heroLocationPopover = document.getElementById('heroLocationPopover');
+
+    function selectHeroLocation(label, sub, query) {
+      searchAreaQuery = query;
+      document.getElementById('locLabel').textContent = label;
+      document.getElementById('locSub').textContent = sub;
+      heroLocationPopover.classList.remove('open');
+      setRaisedField(sfCheckIn);
+      pickingOut = false;
+      renderHeroCalendar();
+      heroCalPopover.classList.add('open');
+    }
+
+    sfLocation.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setRaisedField(sfLocation);
+      heroCalPopover.classList.remove('open');
+      heroVisitorsPopover.classList.remove('open');
+      heroLocationPopover.classList.toggle('open');
+    });
+    sfCheckIn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setRaisedField(sfCheckIn);
+      pickingOut = false;
+      heroLocationPopover.classList.remove('open');
+      heroVisitorsPopover.classList.remove('open');
+      renderHeroCalendar();
+      heroCalPopover.classList.toggle('open');
+    });
+    sfCheckOut.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setRaisedField(sfCheckOut);
+      if (searchCheckIn) pickingOut = true;
+      heroLocationPopover.classList.remove('open');
+      heroVisitorsPopover.classList.remove('open');
+      renderHeroCalendar();
+      heroCalPopover.classList.toggle('open');
+    });
+    sfVisitors.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setRaisedField(sfVisitors);
+      heroLocationPopover.classList.remove('open');
+      heroCalPopover.classList.remove('open');
+      heroVisitorsPopover.classList.toggle('open');
+    });
+
+    function adjustGuests(type, delta) {
+      if (type === 'adults') searchAdults = clamp(searchAdults + delta, 1, 12);
+      if (type === 'children') searchChildren = clamp(searchChildren + delta, 0, 8);
+      document.getElementById('popAdultsCount').textContent = searchAdults;
+      document.getElementById('popChildrenCount').textContent = searchChildren;
+      const total = searchAdults + searchChildren;
+      document.getElementById('heroVisitorsSub').textContent = `${total} guest${total === 1 ? '' : 's'}`;
+    }
+
+    document.getElementById('searchSendBtn').addEventListener('click', async () => {
+      heroLocationPopover.classList.remove('open');
+      heroCalPopover.classList.remove('open');
+      heroVisitorsPopover.classList.remove('open');
+      document.getElementById('stays').scrollIntoView({ behavior: 'smooth' });
+
+      const params = new URLSearchParams();
+      params.set('guests', String(searchAdults + searchChildren));
+      if (searchAreaQuery) params.set('q', searchAreaQuery);
+      if (searchCheckIn && searchCheckOut) {
+        params.set('check_in', toIso(searchCheckIn));
+        params.set('check_out', toIso(searchCheckOut));
+      }
+      const res = await fetch(`/api/properties/search/?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        renderStaysGrid(data.properties);
+        const banner = document.getElementById('filterBanner');
+        const dateTxt = (searchCheckIn && searchCheckOut) ? `${fmtShort(searchCheckIn)} – ${fmtShort(searchCheckOut)}` : 'Flexible dates';
+        const areaTxt = searchAreaQuery ? ` in ${searchAreaQuery}` : '';
+        document.getElementById('filterSummary').textContent = `Showing ${data.count} available stays${areaTxt} for ${dateTxt} · ${searchAdults + searchChildren} guests`;
+        banner.classList.add('visible');
+      }
+    });
+
+    function resetStaysFilter() {
+      searchAreaQuery = '';
+      const dest = DESTINATIONS[activeSlide];
+      document.getElementById('locLabel').textContent = dest ? dest.city : 'Bangkok';
+      document.getElementById('locSub').textContent = (dest && dest.city !== 'Bangkok') ? dest.country : 'Choose the destination';
+      document.getElementById('filterBanner').classList.remove('visible');
+      const sortEl = document.getElementById('staysSort');
+      if (sortEl) sortEl.value = 'recommended';
+      heroManualCity = false;
+      manualStaysLock = false;
+      renderStaysGrid(mixedCityOrder(ALL_PROPERTIES));
+      scheduleAutoAdvance();
+    }
+
+    /* Destinations: cities like Bangkok */
+    let currentStays = [];
+    function filterDestination(city, country) {
+      heroManualCity = true; // keep this destination's stays on screen (stop hero auto-rotate)
+      manualStaysLock = true;
+      clearTimeout(captionTimer); // cancel any pending hero-slide stays overwrite
+      const list = ALL_PROPERTIES.filter(p => (p.city || '') === city && (!country || (p.country || '') === country));
+      searchAreaQuery = city;
+      document.getElementById('locLabel').textContent = city;
+      document.getElementById('locSub').textContent = country || 'Choose the destination';
+      renderStaysGrid(list);
+      document.getElementById('filterSummary').textContent = `Showing ${list.length} stay${list.length === 1 ? '' : 's'} in ${city}${country ? ', ' + country : ''}`;
+      document.getElementById('filterBanner').classList.add('visible');
+      document.getElementById('stays').scrollIntoView({ behavior: 'smooth' });
+    }
+    function filterDestinationsByCountry(country, btn) {
+      document.querySelectorAll('#destCountryChips .dest-chip').forEach(chip => chip.classList.toggle('active', chip === btn));
+      document.querySelectorAll('.dest-card').forEach(card => {
+        card.hidden = !!country && card.dataset.country !== country;
+      });
+    }
+    function sortStays(mode) {
+      const list = [...currentStays];
+      if (mode === 'price_asc') list.sort((a, b) => a.price - b.price);
+      else if (mode === 'price_desc') list.sort((a, b) => b.price - a.price);
+      else if (mode === 'rating') list.sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating));
+      else list.sort((a, b) => a.id - b.id);
+      renderStaysGrid(list);
+    }
+    document.getElementById('seeAllBtn').addEventListener('click', resetStaysFilter);
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#searchBar')) {
+        heroLocationPopover.classList.remove('open');
+        heroCalPopover.classList.remove('open');
+        heroVisitorsPopover.classList.remove('open');
+      }
+      if (!e.target.closest('.nav-right')) {
+        document.getElementById('accountDropdown').classList.remove('open');
+      }
+      if (!e.target.closest('.nav-left')) {
+        document.getElementById('visitorsDropdown').classList.remove('open');
+      }
+    });
+
+    /* 6. Render Cards & Scroll Reveal */
+    function starSvg() {
+      return `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+    }
+
+    function buildCardHtml(prop) {
+      const stars = starSvg().repeat(5);
+      const heartFill = prop.wishlisted ? 'currentColor' : 'none';
+      return `
+        <article class="card" data-prop-id="${esc(prop.id)}">
+          <img class="card-img" src="${esc(prop.img700)}" alt="${esc(prop.name)}" loading="lazy" />
+          <div class="card-grad"></div>
+          <div class="price-pill">${esc(prop.formatted_price)}<span>/night</span></div>
+          <button type="button" class="heart-btn ${prop.wishlisted ? 'is-liked' : ''}" data-heart-id="${esc(prop.id)}" aria-label="Save ${esc(prop.name)}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="${heartFill}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          <div class="card-body">
+            <div class="card-name">${esc(prop.name)}</div>
+            <div class="card-area">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span>${esc(prop.area)}</span>
+            </div>
+            <div class="card-rating">
+              <span class="stars-row">${stars}</span>
+              <span>${esc(prop.rating_comma)}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    let cardObserver = null;
+    function bindCards(container, animateStagger) {
+      if (animateStagger) {
+        if (cardObserver) cardObserver.disconnect();
+        cardObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const cards = Array.from(container.children);
+              const idx = cards.indexOf(entry.target);
+              entry.target.style.transitionDelay = `${(idx % 4) * 90}ms`;
+              entry.target.classList.add('in-view');
+              cardObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+      }
+
+      container.querySelectorAll('.card').forEach((card) => {
+        if (animateStagger) cardObserver.observe(card);
+        card.addEventListener('click', (e) => {
+          const heart = e.target.closest('[data-heart-id]');
+          if (heart) {
+            e.stopPropagation();
+            toggleWishlist(Number(heart.dataset.heartId), heart);
+            return;
+          }
+          openPropertyDetail(Number(card.dataset.propId), card);
+        });
+      });
+    }
+
+    function renderStaysGrid(list) {
+      currentStays = list;
+      const grid = document.getElementById('staysGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;padding:40px;text-align:center;background:rgba(255,255,255,.7);border-radius:16px;color:var(--muted);">No villas match those dates or guest count. Try adjusting your dates or click <strong>See All</strong>.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(buildCardHtml).join('');
+      bindCards(grid, true);
+    }
+
+    async function toggleWishlist(propId, btnEl) {
+      const res = await fetch('/api/wishlist/toggle/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+        body: JSON.stringify({ property_id: propId })
+      });
+      if (res.status === 401) {
+        pendingPostAuthAction = () => toggleWishlist(propId, btnEl);
+        openAuthModal('login');
+        return;
+      }
+      const data = await res.json();
+      if (data.ok) {
+        ALL_PROPERTIES = ALL_PROPERTIES.map(p => p.id === propId ? { ...p, wishlisted: data.wishlisted } : p);
+        document.querySelectorAll(`[data-heart-id="${propId}"], #detailHeartBtn`).forEach(el => {
+          if (el.id === 'detailHeartBtn' && (!currentDetailProp || currentDetailProp.id !== propId)) return;
+          el.classList.toggle('is-liked', data.wishlisted);
+          el.classList.remove('pop');
+          void el.offsetWidth;
+          el.classList.add('pop');
+          const svg = el.querySelector('svg');
+          if (svg) svg.setAttribute('fill', data.wishlisted ? 'currentColor' : 'none');
+        });
+      }
+    }
+
+    /* 7. Detail View + Shared-Element Flight + Live Availability + Booking */
+    let currentDetailProp = null;
+    let selectedRoomId = null;
+    let detailCheckIn = new Date(DEFAULT_CHECK_IN);
+    let detailCheckOut = new Date(DEFAULT_CHECK_OUT);
+    let detailAdults = 2;
+    let detailChildren = 0;
+    let dCalYear = DEFAULT_CHECK_IN.getFullYear(), dCalMonth = DEFAULT_CHECK_IN.getMonth(), dPickingOut = false;
+    let lastAvailData = null;
+    let availSeq = 0;
+
+    const detailView = document.getElementById('detailView');
+    const detailMainPhotoWrap = document.getElementById('detailMainPhotoWrap');
+    const detailMainImg700 = document.getElementById('detailMainImg700');
+    const detailMainImg1400 = document.getElementById('detailMainImg1400');
+
+    function syncDetailDatesFromHero() {
+      if (searchCheckIn && searchCheckOut) {
+        detailCheckIn = new Date(searchCheckIn);
+        detailCheckOut = new Date(searchCheckOut);
+      } else {
+        detailCheckIn = new Date(DEFAULT_CHECK_IN);
+        detailCheckOut = new Date(DEFAULT_CHECK_OUT);
+      }
+      detailAdults = searchAdults;
+      detailChildren = searchChildren;
+      document.getElementById('detailCheckInVal').textContent = fmtFull(detailCheckIn);
+      document.getElementById('detailCheckOutVal').textContent = fmtFull(detailCheckOut);
+      const totalG = detailAdults + detailChildren;
+      document.getElementById('detailGuestsNum').textContent = totalG;
+      document.getElementById('detailGuestsVal').textContent = `${totalG} guest${totalG === 1 ? '' : 's'}`;
+    }
+
+    function openPropertyDetail(propId, sourceCard) {
+      const prop = ALL_PROPERTIES.find(p => p.id === propId);
+      if (!prop) return;
+      currentDetailProp = prop;
+      selectedRoomId = prop.rooms && prop.rooms.length ? prop.rooms[0].id : null;
+      syncDetailDatesFromHero();
+      dCalYear = detailCheckIn.getFullYear();
+      dCalMonth = detailCheckIn.getMonth();
+
+      document.getElementById('crumbCategory').textContent = prop.category || 'Villas';
+      document.getElementById('crumbTitle').textContent = `${prop.name}, ${prop.area}`;
+      document.getElementById('detailName').textContent = prop.name;
+      document.getElementById('detailHostAvatar').src = prop.host_avatar;
+      document.getElementById('detailHostName').textContent = prop.host_name;
+      document.getElementById('detailAboutHeading').textContent = `About ${prop.name}`;
+      document.getElementById('detailAboutCopy').textContent = prop.description;
+      document.getElementById('detailRatingVal').textContent = prop.rating;
+      document.getElementById('detailReviewCount').textContent = `(${prop.review_count} reviews)`;
+
+      // Heart state
+      const dHeart = document.getElementById('detailHeartBtn');
+      dHeart.classList.toggle('is-liked', !!prop.wishlisted);
+      dHeart.querySelector('svg').setAttribute('fill', prop.wishlisted ? 'currentColor' : 'none');
+
+      // Images
+      detailMainImg700.src = prop.img700;
+      detailMainImg1400.style.opacity = '0';
+      detailMainImg1400.src = prop.img1400;
+      detailMainImg1400.onload = () => { detailMainImg1400.style.opacity = '1'; };
+
+      // Interiors
+      const intWrap = document.getElementById('detailInteriors');
+      const interiorList = prop.interiors || [];
+      intWrap.innerHTML = interiorList.slice(0, 3).map((url, idx) => `
+        <button type="button" class="interior-thumb">
+          <img src="${esc(url)}" alt="Interior ${idx + 1}" />
+          ${idx === 2 && interiorList.length > 3 ? `<span class="interior-more">+${interiorList.length - 3}</span>` : ''}
+        </button>
+      `).join('');
+      intWrap.querySelectorAll('.interior-thumb').forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          if (idx === 2) openGallery(idx + 1);
+          else previewInterior(interiorList[idx]);
+        });
+      });
+
+      // Room pills
+      renderRoomPills(prop);
+
+      // Reviews
+      renderReviewsList(prop.reviews || []);
+
+      // Booked button state
+      updateBookButtonState();
+
+      // Similar places (4 others): same city first, then the rest
+      const sameCity = ALL_PROPERTIES.filter(p => p.id !== prop.id && (p.city || '') === (prop.city || ''));
+      const others = [...sameCity, ...ALL_PROPERTIES.filter(p => p.id !== prop.id && (p.city || '') !== (prop.city || ''))].slice(0, 4);
+      const simGrid = document.getElementById('similarGrid');
+      simGrid.innerHTML = others.map(buildCardHtml).join('');
+      bindCards(simGrid, false);
+
+      // Show detail view & stagger blocks
+      detailView.classList.remove('blocks-in');
+      detailView.scrollTop = 0;
+      detailView.classList.add('open');
+      detailView.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-lock');
+      applyScrollAndNav();
+
+      const blocks = Array.from(detailView.querySelectorAll('.detail-block'));
+      blocks.forEach((b, idx) => { b.style.transitionDelay = `${250 + idx * 70}ms`; });
+
+      if (sourceCard) {
+        const srcImg = sourceCard.querySelector('.card-img');
+        const srcRect = srcImg.getBoundingClientRect();
+        detailMainPhotoWrap.classList.add('is-hidden');
+
+        // Measure target after layout frame
+        requestAnimationFrame(() => {
+          const dstRect = detailMainPhotoWrap.getBoundingClientRect();
+          const flyer = document.createElement('img');
+          flyer.src = prop.img700;
+          flyer.className = 'flight-img';
+          flyer.style.left = `${srcRect.left}px`;
+          flyer.style.top = `${srcRect.top}px`;
+          flyer.style.width = `${srcRect.width}px`;
+          flyer.style.height = `${srcRect.height}px`;
+          flyer.style.borderRadius = '12px';
+          document.body.appendChild(flyer);
+
+          detailView.classList.add('blocks-in');
+
+          const start = performance.now();
+          const dur = 900;
+          function animateFlight(now) {
+            const t = clamp((now - start) / dur, 0, 1);
+            const e = easeInOutCubic(t);
+            flyer.style.left = `${srcRect.left + (dstRect.left - srcRect.left) * e}px`;
+            flyer.style.top = `${srcRect.top + (dstRect.top - srcRect.top) * e}px`;
+            flyer.style.width = `${srcRect.width + (dstRect.width - srcRect.width) * e}px`;
+            flyer.style.height = `${srcRect.height + (dstRect.height - srcRect.height) * e}px`;
+            flyer.style.borderRadius = `${12 - 2 * e}px`;
+            if (t < 1) {
+              requestAnimationFrame(animateFlight);
+            } else {
+              detailMainPhotoWrap.classList.remove('is-hidden');
+              flyer.remove();
+            }
+          }
+          requestAnimationFrame(animateFlight);
+        });
+      } else {
+        detailMainPhotoWrap.classList.remove('is-hidden');
+        requestAnimationFrame(() => detailView.classList.add('blocks-in'));
+      }
+
+      checkDetailAvailability();
+    }
+
+    let galleryImages = [];
+    let galleryIdx = 0;
+
+    function openGallery(startIdx = 0) {
+      if (!currentDetailProp) return;
+      galleryImages = [
+        currentDetailProp.img1400,
+        ...(currentDetailProp.interiors || [])
+      ];
+      galleryIdx = clamp(startIdx, 0, galleryImages.length - 1);
+      renderGallery();
+      openModal('galleryModal');
+    }
+
+    function renderGallery() {
+      document.getElementById('galleryMainImg').src = galleryImages[galleryIdx];
+      document.getElementById('galleryThumbs').innerHTML = galleryImages.map((u, idx) => `
+        <button type="button" onclick="galleryIdx=${idx};renderGallery();" style="width:76px;height:56px;border-radius:8px;overflow:hidden;border:2px solid ${idx === galleryIdx ? 'var(--orange)' : 'transparent'};padding:0;flex-shrink:0;">
+          <img src="${esc(u)}" alt="Thumb ${idx + 1}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        </button>
+      `).join('');
+    }
+
+    function stepGallery(delta) {
+      galleryIdx = (galleryIdx + delta + galleryImages.length) % galleryImages.length;
+      renderGallery();
+    }
+
+    function previewInterior(url) {
+      detailMainImg1400.style.opacity = '0';
+      detailMainImg700.src = url;
+    }
+
+    function renderRoomPills(prop) {
+      const wrap = document.getElementById('detailRoomPills');
+      const rooms = prop.rooms || [];
+      wrap.innerHTML = rooms.map(r => `
+        <button type="button" class="room-pill ${r.id === selectedRoomId ? 'active' : ''}" onclick="selectRoom(${Number(r.id)})">
+          ${esc(r.name)} · ${esc(r.formatted_price)}
+        </button>
+      `).join('');
+      const activeRoom = rooms.find(r => r.id === selectedRoomId) || rooms[0];
+      if (activeRoom) {
+        document.getElementById('detailPrice').innerHTML = `${esc(activeRoom.formatted_price)} <span>/night</span>`;
+        document.getElementById('detailRoomTypeTag').textContent = `${activeRoom.bed_config} · Up to ${activeRoom.max_guests} guests`;
+      }
+    }
+
+    function selectRoom(roomId) {
+      selectedRoomId = roomId;
+      renderRoomPills(currentDetailProp);
+      checkDetailAvailability();
+    }
+
+    function adjustDetailGuests(delta) {
+      const total = clamp(detailAdults + detailChildren + delta, 1, 10);
+      detailAdults = Math.max(1, total - detailChildren);
+      if (total < detailAdults + detailChildren) {
+        detailChildren = Math.max(0, total - detailAdults);
+      }
+      document.getElementById('detailGuestsNum').textContent = total;
+      document.getElementById('detailGuestsVal').textContent = `${total} guest${total === 1 ? '' : 's'}`;
+      checkDetailAvailability();
+    }
+
+    async function checkDetailAvailability() {
+      if (!currentDetailProp) return;
+      const propId = currentDetailProp.id;
+      const seq = ++availSeq;
+      const badge = document.getElementById('detailAvailBadge');
+      const breakdown = document.getElementById('detailPriceBreakdown');
+      const btn = document.getElementById('bookNowBtn');
+      badge.textContent = 'Checking…';
+
+      const params = new URLSearchParams({
+        check_in: toIso(detailCheckIn),
+        check_out: toIso(detailCheckOut),
+        adults: String(detailAdults),
+        children: String(detailChildren),
+        room_id: String(selectedRoomId || '')
+      });
+      let res, data;
+      try {
+        res = await fetch(`/api/properties/${propId}/availability/?${params.toString()}`);
+        data = await res.json();
+      } catch (err) {
+        if (seq !== availSeq) return;
+        lastAvailData = null;
+        badge.textContent = 'Unavailable';
+        badge.classList.add('unavail');
+        breakdown.textContent = 'Choose another date range';
+        btn.disabled = true;
+        return;
+      }
+      // Ignore stale responses from earlier date/room/guest selections.
+      if (seq !== availSeq || !currentDetailProp || currentDetailProp.id !== propId) return;
+      if (!res.ok || !data.ok) {
+        lastAvailData = null;
+        badge.textContent = data.error || 'Unavailable';
+        badge.classList.add('unavail');
+        breakdown.textContent = 'Choose another date range';
+        btn.disabled = true;
+        return;
+      }
+      const room = data.rooms[0];
+      if (room && room.available) {
+        lastAvailData = room;
+        badge.textContent = `${room.available_units} suite${room.available_units > 1 ? 's' : ''} left`;
+        badge.classList.remove('unavail');
+        breakdown.textContent = `${room.nights} nights · $${room.total_amount.toLocaleString()} total (incl. tax)`;
+        btn.disabled = false;
+      } else {
+        lastAvailData = null;
+        badge.textContent = room && !room.capacity_ok ? `Max ${room.max_guests} guests` : 'Sold out for dates';
+        badge.classList.add('unavail');
+        breakdown.textContent = 'Choose another suite or date range';
+        btn.disabled = true;
+      }
+    }
+
+    function updateBookButtonState() {
+      const btn = document.getElementById('bookNowBtn');
+      const banner = document.getElementById('bookingConfirmBanner');
+      if (currentDetailProp && BOOKED_PROPERTY_IDS.has(currentDetailProp.id)) {
+        btn.classList.add('is-booked');
+        btn.textContent = 'Booked ✓';
+      } else {
+        btn.classList.remove('is-booked');
+        btn.textContent = 'Book Now';
+        banner.style.display = 'none';
+      }
+    }
+
+    // Detail inline calendar
+    const dCalPop = document.getElementById('detailCalPopover');
+    function renderDetailCal() {
+      document.getElementById('dCalMonthLabel').textContent = `${MONTHS[dCalMonth]} ${dCalYear}`;
+      const grid = document.getElementById('dCalGrid');
+      grid.innerHTML = '';
+      const first = new Date(dCalYear, dCalMonth, 1);
+      const offset = (first.getDay() + 6) % 7;
+      const dim = new Date(dCalYear, dCalMonth + 1, 0).getDate();
+      for (let i = 0; i < offset; i++) grid.appendChild(document.createElement('span'));
+      for (let day = 1; day <= dim; day++) {
+        const d = new Date(dCalYear, dCalMonth, day);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-day';
+        btn.textContent = day;
+        if (detailCheckIn && toIso(d) === toIso(detailCheckIn)) btn.classList.add('is-start');
+        if (detailCheckOut && toIso(d) === toIso(detailCheckOut)) btn.classList.add('is-end');
+        if (detailCheckIn && detailCheckOut && d > detailCheckIn && d < detailCheckOut) btn.classList.add('in-range');
+        if (d < SERVER_TODAY) btn.classList.add('disabled');
+        if (dPickingOut && detailCheckIn && d <= detailCheckIn) btn.classList.add('disabled');
+        btn.addEventListener('click', () => {
+          if (d < SERVER_TODAY) return;
+          if (!dPickingOut || !detailCheckIn || d <= detailCheckIn) {
+            detailCheckIn = d;
+            detailCheckOut = addDays(d, 1);
+            dPickingOut = true;
+            document.getElementById('detailCheckInVal').textContent = fmtFull(detailCheckIn);
+            document.getElementById('detailCheckOutVal').textContent = fmtFull(detailCheckOut);
+            renderDetailCal();
+            checkDetailAvailability();
+          } else {
+            detailCheckOut = d;
+            dPickingOut = false;
+            document.getElementById('detailCheckOutVal').textContent = fmtFull(detailCheckOut);
+            dCalPop.classList.remove('open');
+            checkDetailAvailability();
+          }
+        });
+        grid.appendChild(btn);
+      }
+    }
+    document.getElementById('detailCheckInBtn').addEventListener('click', () => {
+      dPickingOut = false;
+      renderDetailCal();
+      dCalPop.classList.toggle('open');
+    });
+    document.getElementById('detailCheckOutBtn').addEventListener('click', () => {
+      dPickingOut = true;
+      renderDetailCal();
+      dCalPop.classList.toggle('open');
+    });
+    document.getElementById('dCalPrevBtn').addEventListener('click', () => {
+      const prevY = dCalMonth === 0 ? dCalYear - 1 : dCalYear;
+      const prevM = dCalMonth === 0 ? 11 : dCalMonth - 1;
+      if (prevY < SERVER_TODAY.getFullYear() || (prevY === SERVER_TODAY.getFullYear() && prevM < SERVER_TODAY.getMonth())) return;
+      dCalYear = prevY;
+      dCalMonth = prevM;
+      renderDetailCal();
+    });
+    document.getElementById('dCalNextBtn').addEventListener('click', () => {
+      dCalMonth++; if (dCalMonth > 11) { dCalMonth = 0; dCalYear++; } renderDetailCal();
+    });
+
+    document.getElementById('detailHeartBtn').addEventListener('click', () => {
+      if (currentDetailProp) toggleWishlist(currentDetailProp.id, document.getElementById('detailHeartBtn'));
+    });
+
+    function closeDetailView() {
+      detailView.classList.remove('open', 'blocks-in');
+      detailView.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-lock');
+      dCalPop.classList.remove('open');
+      applyScrollAndNav();
+    }
+    document.getElementById('crumbHomeBtn').addEventListener('click', closeDetailView);
+    document.getElementById('brandHomeBtn').addEventListener('click', () => {
+      if (detailView.classList.contains('open')) closeDetailView();
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* Book Now + Razorpay Flow */
+    let activeOrderData = null;
+    let selectedRzpMethod = 'card';
+    let pendingPostAuthAction = null;
+
+    document.getElementById('bookNowBtn').addEventListener('click', () => {
+      if (!currentDetailProp) return;
+      if (!CURRENT_USER.is_authenticated) {
+        pendingPostAuthAction = () => openCheckoutModal();
+        openAuthModal('login');
+        return;
+      }
+      openCheckoutModal();
+    });
+
+    function openCheckoutModal() {
+      document.getElementById('rzpPropTitle').textContent = currentDetailProp.name;
+      const totalG = detailAdults + detailChildren;
+      const totalAmt = lastAvailData ? `$${lastAvailData.total_amount.toLocaleString()}` : currentDetailProp.formatted_price;
+      const nights = lastAvailData ? lastAvailData.nights : 5;
+      document.getElementById('rzpDatesInfo').textContent = `${fmtShort(detailCheckIn)} → ${fmtShort(detailCheckOut)} · ${nights} nights · ${totalG} guests`;
+      document.getElementById('rzpAmountInfo').textContent = totalAmt;
+
+      document.getElementById('chkGuestName').value = CURRENT_USER.full_name || '';
+      document.getElementById('chkGuestEmail').value = CURRENT_USER.email || '';
+      document.getElementById('chkGuestPhone').value = CURRENT_USER.phone || '';
+      document.getElementById('checkoutStepGuest').style.display = 'block';
+      document.getElementById('checkoutStepPay').style.display = 'none';
+      document.getElementById('checkoutErr').style.display = 'none';
+      document.getElementById('payErr').style.display = 'none';
+      openModal('checkoutModal');
+    }
+
+    document.getElementById('proceedRazorpayBtn').addEventListener('click', async () => {
+      const errBox = document.getElementById('checkoutErr');
+      errBox.style.display = 'none';
+      const payload = {
+        property_id: currentDetailProp.id,
+        room_id: selectedRoomId,
+        check_in: toIso(detailCheckIn),
+        check_out: toIso(detailCheckOut),
+        adults: detailAdults,
+        children: detailChildren,
+        guest_name: document.getElementById('chkGuestName').value,
+        guest_email: document.getElementById('chkGuestEmail').value,
+        guest_phone: document.getElementById('chkGuestPhone').value,
+        special_requests: document.getElementById('chkSpecialReq').value
+      };
+
+      const res = await fetch('/api/bookings/create/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        errBox.textContent = data.error || 'Could not initiate booking.';
+        errBox.style.display = 'block';
+        return;
+      }
+      activeOrderData = data;
+
+      if (data.razorpay.mode === 'live' && window.Razorpay) {
+        closeModal('checkoutModal');
+        const rzp = new window.Razorpay({
+          key: data.razorpay.key_id,
+          amount: data.razorpay.amount,
+          currency: data.razorpay.currency,
+          name: data.razorpay.name,
+          description: data.razorpay.description,
+          order_id: data.razorpay.order_id,
+          prefill: {
+            name: data.booking.guest_name,
+            email: data.booking.guest_email,
+            contact: data.booking.guest_phone
+          },
+          theme: { color: '#f39419' },
+          handler: (resp) => verifyPaymentOnServer(resp, 'razorpay')
+        });
+        rzp.open();
+      } else {
+        document.getElementById('rzpOrderIdDisplay').textContent = data.razorpay.order_id;
+        document.getElementById('checkoutStepGuest').style.display = 'none';
+        document.getElementById('checkoutStepPay').style.display = 'block';
+      }
+    });
+
+    function selectRzpMethod(method, btn) {
+      selectedRzpMethod = method;
+      document.querySelectorAll('.rzp-method').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    document.getElementById('confirmSandboxPayBtn').addEventListener('click', async () => {
+      const errBox = document.getElementById('payErr');
+      errBox.style.display = 'none';
+      const authRes = await fetch('/api/payments/sandbox-authorize/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+        body: JSON.stringify({
+          razorpay_order_id: activeOrderData.razorpay.order_id,
+          method: selectedRzpMethod
+        })
+      });
+      const authData = await authRes.json();
+      if (!authRes.ok || !authData.ok) {
+        errBox.textContent = authData.error || 'Payment authorization failed.';
+        errBox.style.display = 'block';
+        return;
+      }
+      await verifyPaymentOnServer(authData, selectedRzpMethod);
+    });
+
+    async function verifyPaymentOnServer(rzpResp, method) {
+      const res = await fetch('/api/payments/verify/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+        body: JSON.stringify({
+          razorpay_order_id: rzpResp.razorpay_order_id,
+          razorpay_payment_id: rzpResp.razorpay_payment_id,
+          razorpay_signature: rzpResp.razorpay_signature,
+          method: method
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        const errBox = document.getElementById('payErr');
+        errBox.textContent = data.error || 'Payment verification failed.';
+        errBox.style.display = 'block';
+        return;
+      }
+      closeModal('checkoutModal');
+      BOOKED_PROPERTY_IDS.add(data.property_id);
+      updateBookButtonState();
+      const banner = document.getElementById('bookingConfirmBanner');
+      banner.innerHTML = `<strong>Confirmed (${esc(data.booking_reference)})</strong> · Payment verified via Razorpay (${esc(data.payment_id)}). <a href="${esc(data.confirmation_url)}" style="color:#14532d;font-weight:700;text-decoration:underline;">View Receipt & Confirmation →</a>`;
+      banner.style.display = 'block';
+      checkDetailAvailability();
+    }
+
+    /* Reviews */
+    let selectedReviewStars = 5;
+    document.querySelectorAll('#starPicker button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedReviewStars = Number(btn.dataset.val);
+        document.querySelectorAll('#starPicker button').forEach(b => {
+          b.style.opacity = Number(b.dataset.val) <= selectedReviewStars ? '1' : '.3';
+        });
+      });
+    });
+
+    document.getElementById('rateNowBtn').addEventListener('click', () => {
+      if (!CURRENT_USER.is_authenticated) {
+        pendingPostAuthAction = () => openReviewModal();
+        openAuthModal('login');
+        return;
+      }
+      openReviewModal();
+    });
+
+    function openReviewModal() {
+      document.getElementById('reviewModalSub').textContent = `${currentDetailProp.name} · ${currentDetailProp.area}`;
+      document.getElementById('reviewErr').style.display = 'none';
+      openModal('reviewModal');
+    }
+
+    document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await fetch(`/api/properties/${currentDetailProp.id}/reviews/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+        body: JSON.stringify({
+          rating: selectedReviewStars,
+          title: fd.get('title'),
+          comment: fd.get('comment')
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        const err = document.getElementById('reviewErr');
+        err.textContent = data.error || 'Could not submit review.';
+        err.style.display = 'block';
+        return;
+      }
+      currentDetailProp.rating = data.rating;
+      currentDetailProp.rating_comma = data.rating_comma;
+      currentDetailProp.review_count = data.review_count;
+      currentDetailProp.reviews = data.reviews;
+      document.getElementById('detailRatingVal').textContent = data.rating;
+      document.getElementById('detailReviewCount').textContent = `(${data.review_count} reviews)`;
+      renderReviewsList(data.reviews);
+      e.target.reset();
+      closeModal('reviewModal');
+    });
+
+    function renderReviewsList(reviews) {
+      const wrap = document.getElementById('detailReviewsList');
+      wrap.innerHTML = reviews.slice(0, 4).map(r => {
+        const stars = '★'.repeat(clamp(Math.round(Number(r.rating) || 0), 0, 5));
+        const avatar = /^(https?:\/\/|\/)/.test(String(r.avatar_url || '')) ? r.avatar_url : '';
+        return `
+        <div class="review-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <img src="${esc(avatar)}" alt="${esc(r.author)}" style="width:26px;height:26px;border-radius:50%;object-fit:cover;" />
+              <strong style="font-size:13.5px;">${esc(r.author)}</strong>
+            </div>
+            <span style="font-size:12px;color:var(--star);font-weight:700;">${stars} <span style="color:var(--light-muted);font-weight:500;">· ${esc(r.created_at)}</span></span>
+          </div>
+          <div style="font-weight:600;font-size:14px;margin-bottom:2px;">${esc(r.title)}</div>
+          <p style="font-size:13.8px;color:var(--muted);line-height:1.5;">${esc(r.comment)}</p>
+        </div>
+      `;
+      }).join('');
+    }
+
+    /* Modals & Auth */
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openAuthModal(tab) {
+      switchAuthTab(tab);
+      document.getElementById('authModalError').style.display = 'none';
+      openModal('authModal');
+    }
+    function switchAuthTab(tab) {
+      document.getElementById('tabSignInBtn').classList.toggle('active', tab === 'login');
+      document.getElementById('tabRegisterBtn').classList.toggle('active', tab === 'register');
+      document.getElementById('modalLoginForm').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('modalRegisterForm').style.display = tab === 'register' ? 'block' : 'none';
+    }
+
+    async function handleAuthSubmit(url, formEl) {
+      const errBox = document.getElementById('authModalError');
+      errBox.style.display = 'none';
+      const payload = Object.fromEntries(new FormData(formEl).entries());
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        errBox.textContent = data.error || 'Authentication failed.';
+        errBox.style.display = 'block';
+        return;
+      }
+      CURRENT_USER = data.user;
+      if (data.csrf_token) CSRF_TOKEN = data.csrf_token;
+      const wSet = new Set(data.wishlist_ids || []);
+      ALL_PROPERTIES = ALL_PROPERTIES.map(p => ({ ...p, wishlisted: wSet.has(p.id) }));
+      if (currentDetailProp) {
+        currentDetailProp = ALL_PROPERTIES.find(p => p.id === currentDetailProp.id) || currentDetailProp;
+        const dHeart = document.getElementById('detailHeartBtn');
+        if (dHeart) {
+          dHeart.classList.toggle('is-liked', !!currentDetailProp.wishlisted);
+          const svg = dHeart.querySelector('svg');
+          if (svg) svg.setAttribute('fill', currentDetailProp.wishlisted ? 'currentColor' : 'none');
+        }
+      }
+      renderStaysGrid(mixedCityOrder(ALL_PROPERTIES));
+      refreshAccountUI();
+      closeModal('authModal');
+      if (pendingPostAuthAction) {
+        const fn = pendingPostAuthAction;
+        pendingPostAuthAction = null;
+        fn();
+      }
+    }
+
+    document.getElementById('modalLoginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleAuthSubmit('/api/auth/login/', e.target);
+    });
+    document.getElementById('modalRegisterForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleAuthSubmit('/api/auth/register/', e.target);
+    });
+
+    function refreshAccountUI() {
+      const circle = document.getElementById('navAccountCircle');
+      const drop = document.getElementById('accountDropdown');
+      if (CURRENT_USER.is_authenticated) {
+        circle.innerHTML = `<img src="${esc(CURRENT_USER.avatar_url)}" alt="${esc(CURRENT_USER.full_name)}" />`;
+        drop.innerHTML = `
+          <div class="nav-drop-head">
+            <div style="font-weight:700;font-size:14.5px;">${esc(CURRENT_USER.full_name)}</div>
+            <div style="font-size:12px;color:var(--light-muted);">${esc(CURRENT_USER.email)}</div>
+          </div>
+          <a href="{% url 'dashboard' %}" class="nav-drop-item">Traveler Dashboard</a>
+          <a href="{% url 'dashboard' %}?tab=wishlist" class="nav-drop-item">Saved Wishlist</a>
+          <a href="{% url 'dashboard' %}?tab=profile" class="nav-drop-item">Profile Settings</a>
+          ${CURRENT_USER.is_staff ? '<a href="/admin/" class="nav-drop-item">Admin Dashboard</a>' : ''}
+          <form method="post" action="{% url 'logout' %}" style="margin-top:4px;border-top:1px solid rgba(29,26,28,.08);padding-top:4px;">
+            <input type="hidden" name="csrfmiddlewaretoken" value="${getCsrfToken()}" />
+            <button type="submit" class="nav-drop-item" style="color:var(--heart);">Sign out</button>
+          </form>
+        `;
+      } else {
+        circle.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>`;
+        drop.innerHTML = `
+          <button type="button" class="nav-drop-item" style="font-weight:700;" onclick="openAuthModal('login');closeAllMenus();">Sign in</button>
+          <button type="button" class="nav-drop-item" onclick="openAuthModal('register');closeAllMenus();">Create account</button>
+          <a href="{% url 'password_reset' %}" class="nav-drop-item">Forgot password?</a>
+        `;
+      }
+    }
+
+    function closeAllMenus() {
+      document.getElementById('accountDropdown').classList.remove('open');
+      document.getElementById('visitorsDropdown').classList.remove('open');
+    }
+
+    document.getElementById('accountPillBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('visitorsDropdown').classList.remove('open');
+      document.getElementById('accountDropdown').classList.toggle('open');
+    });
+    document.getElementById('navVisitorsBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('accountDropdown').classList.remove('open');
+      document.getElementById('visitorsDropdown').classList.toggle('open');
+    });
+
+    document.getElementById('navApartmentsLink').addEventListener('click', () => {
+      if (detailView.classList.contains('open')) closeDetailView();
+    });
+    document.getElementById('navWhereToGoBtn').addEventListener('click', () => {
+      if (detailView.classList.contains('open')) closeDetailView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      jumpToSlide(0);
+    });
+    document.getElementById('navContactBtn').addEventListener('click', () => {
+      document.getElementById('infoModalTitle').textContent = 'Krung Travel Concierge';
+      document.getElementById('infoModalBody').textContent = 'Need private river pier transfers, custom Bangkok itineraries, or villa group bookings? Reach our Thonburi concierge desk at concierge@krungtravel.com or +66 2 098 7654.';
+      document.getElementById('infoModalActions').innerHTML = `<button type="button" class="book-now-btn" onclick="closeModal('infoModal')">Close</button>`;
+      openModal('infoModal');
+    });
+    document.getElementById('globeBtn').addEventListener('click', () => {
+      document.getElementById('infoModalTitle').textContent = 'Bangkok, Thailand · USD ($)';
+      document.getElementById('infoModalBody').textContent = 'All Krung Travel villas and riverside suites are priced nightly in USD with instant Razorpay checkout verification.';
+      document.getElementById('infoModalActions').innerHTML = `<button type="button" class="book-now-btn" onclick="closeModal('infoModal')">Done</button>`;
+      openModal('infoModal');
+    });
+    document.getElementById('becomeHostBtn').addEventListener('click', async () => {
+      if (!CURRENT_USER.is_authenticated) {
+        pendingPostAuthAction = () => document.getElementById('becomeHostBtn').click();
+        openAuthModal('register');
+        return;
+      }
+      const res = await fetch('/api/host/enable/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrfToken() }
+      });
+      const data = await res.json();
+      document.getElementById('infoModalTitle').textContent = 'Become a Krung Travel Host';
+      document.getElementById('infoModalBody').textContent = data.message || 'Your profile now includes Krung Travel host privileges.';
+      document.getElementById('infoModalActions').innerHTML = `<a href="{% url 'dashboard' %}" class="book-now-btn" style="display:block;text-align:center;text-decoration:none;">Open Traveler Dashboard</a>`;
+      openModal('infoModal');
+    });
+  </script>
+</body>
+</html>

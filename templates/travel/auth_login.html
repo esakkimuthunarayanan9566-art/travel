@@ -1,0 +1,40 @@
+{% extends "travel/base_subpage.html" %}
+{% block title %}Sign In — Krung Travel{% endblock %}
+{% block content %}
+<div style="max-width:480px;margin:28px auto;">
+  <div class="card-surface">
+    <p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--light-muted);margin-bottom:8px;">Welcome Back</p>
+    <h1 class="gilda" style="font-size:34px;margin-bottom:8px;">Sign in to Krung Travel</h1>
+    <p style="color:var(--muted);font-size:14.5px;margin-bottom:24px;">Access your Bangkok bookings, saved villas, and verified receipts.</p>
+
+    {% if error %}
+      <div class="msg error" style="margin-bottom:18px;">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}" />
+      <div class="field-group">
+        <label for="id_identifier">Email or Username</label>
+        <input id="id_identifier" name="identifier" type="text" value="{{ identifier }}" placeholder="ananda@krungtravel.com" required autofocus />
+      </div>
+      <div class="field-group">
+        <label for="id_password">Password</label>
+        <input id="id_password" name="password" type="password" placeholder="Enter your password" required />
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 22px;font-size:13.5px;">
+        <label style="display:inline-flex;align-items:center;gap:8px;color:var(--muted);">
+          <input type="checkbox" name="remember_me" checked style="width:15px;height:15px;accent-color:var(--ink);" />
+          Keep me signed in
+        </label>
+        <a href="{% url 'password_reset' %}" style="color:var(--ink);font-weight:600;text-decoration:none;">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;">Sign In</button>
+    </form>
+
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(29,26,28,.08);text-align:center;font-size:14px;color:var(--muted);">
+      New to Krung Travel? <a href="{% url 'register' %}?next={{ next|urlencode }}" style="color:var(--ink);font-weight:600;">Create an account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
